@@ -1,0 +1,34 @@
+{% from "_macros.html" import icone, status, variacao %}
+<div class="tabela-envolta">
+<table class="tabela" id="tabela-unidades">
+<thead><tr>
+<th scope="col">Unidade</th>
+<th scope="col" class="ocultar-celular">Situação dos critérios</th>
+<th scope="col" class="num">Apontamentos</th>
+<th scope="col" class="ocultar-celular">Última verificação</th>
+<th scope="col"><span class="oculto">Ações</span></th>
+</tr></thead>
+<tbody>
+{% for r in resumos %}
+{% set u = r.unidade %}
+<tr>
+<td><a class="nome-unidade" href="/unidades/{{ u.id }}">{{ u.nome }}</a>
+<small>Matriz {{ u.matriz }}{% if r.pendencias %} · {{ plural(r.pendencias, "pendência conhecida", "pendências conhecidas") }}{% endif %}</small>
+{% if r.essenciais %}<span class="tag tag-critico">{{ plural(r.essenciais, "essencial", "essenciais") }} com apontamento</span>{% endif %}
+{% if r.novos %}<span class="tag tag-pendente">{{ plural(r.novos | length, "novo", "novos") }}</span>{% endif %}
+</td>
+<td class="ocultar-celular">{% if r.barra %}{{ r.barra }}{% else %}<small>Sem verificação concluída</small>{% endif %}</td>
+<td class="num">{% if r.ultima and r.ultima.total_apontamentos is not none %}{{ r.ultima.total_apontamentos }}{{ variacao(r.variacao) }}{% else %}<small>–</small>{% endif %}</td>
+<td class="ocultar-celular">
+{% if r.andamento %}{{ status(r.andamento) }}{% elif r.ultima %}{{ r.ultima.concluida_em | datahora }}<small>{{ "Semanal" if r.ultima.origem == "agendada" else "Manual" }}</small>{% else %}<small>Nunca</small>{% endif %}
+</td>
+<td class="direita">
+{% if r.andamento %}<a class="botao botao-pequeno" href="/verificacoes/{{ r.andamento.id }}">Acompanhar</a>
+{% else %}<form method="post" action="/unidades/{{ u.id }}/verificar"><input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao botao-pequeno botao-discreto" title="Verificar agora">{{ icone("atualizar") }}<span class="oculto">Verificar {{ u.nome }} agora</span></button></form>{% endif %}
+<a class="botao botao-pequeno" href="/unidades/{{ u.id }}{{ '/apontamentos' if r.ultima }}">Abrir</a>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>

@@ -19,6 +19,19 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+web = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "python-multipart>=0.0.9",
+    "itsdangerous>=2.2",
+    "psycopg[binary]>=3.2",
+    "tzdata>=2024.1",
+]
+
 [project.urls]
 Homepage = "https://github.com/caio-machado-dev/radar-transparencia"
 Issues = "https://github.com/caio-machado-dev/radar-transparencia/issues"
@@ -27,7 +40,7 @@ Issues = "https://github.com/caio-machado-dev/radar-transparencia/issues"
 radar-transparencia = "radar_transparencia.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6", "radar-transparencia[web]"]
 
 [build-system]
 requires = ["hatchling"]
@@ -39,6 +52,10 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# migrações geradas pelo Alembic
+"src/radar_transparencia/plataforma/migracoes/versions/*" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

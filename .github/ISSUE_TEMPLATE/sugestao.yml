@@ -1,0 +1,19 @@
+name: Sugestão
+description: Ideia de funcionalidade, critério novo ou melhoria
+labels: ["sugestão"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+  - type: input
+    id: fonte
+    attributes:
+      label: Fonte pública (se for critério)
+      description: Lei, cartilha ou metodologia oficial publicada

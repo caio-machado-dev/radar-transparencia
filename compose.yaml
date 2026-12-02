@@ -1,0 +1,60 @@
+# Plataforma completa: banco PostgreSQL, migração, web e worker.
+#   cp .env.example .env   # e preencha SECRET_KEY e POSTGRES_PASSWORD
+#   docker compose up -d --build
+#   docker compose run --rm web radar-transparencia criar-admin --orgao "..." --nome "..." --email "..."
+# A porta 8000 fica só na própria máquina (127.0.0.1): em produção o acesso é pelo proxy com
+# HTTPS (veja docs/DEPLOY.md). Para um teste rápido por HTTP, use AMBIENTE=desenvolvimento.
+
+x-app: &app
+  build: .
+  image: radar-transparencia:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://radar:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/radar
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_DB: radar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Aplica as migrações uma vez e termina. Web e worker só sobem depois dela.
+  migrar:
+    <<: *app
+    restart: "no"
+    command: ["radar-transparencia", "migrar"]
+
+  web:
+    <<: *app
+    ports:
+      - "${PORTA:-127.0.0.1:8000}:8000"
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["radar-transparencia", "worker"]
+    healthcheck:
+      disable: true
+    stop_grace_period: 2m  # deixa a verificação em curso terminar
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+
+volumes:
+  banco:

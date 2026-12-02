@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, tag_situacao %}
+{% block titulo %}O que mudou: {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% macro sit(s) %}{% if s %}{% set c = situacoes[s] %}{{ tag_situacao(c[0], c[1]) }}{% else %}<span class="tag tag-fora">Não avaliado</span>{% endif %}{% endmacro %}
+{% macro tabela(itens, vazio) %}
+{% if itens %}
+<div class="tabela-envolta"><table class="tabela">
+<thead><tr><th scope="col">Nº</th><th scope="col">Critério</th><th scope="col" class="ocultar-celular">Classificação</th><th scope="col">Antes</th><th scope="col">Agora</th></tr></thead>
+<tbody>{% for m in itens %}
+<tr><td><a class="numero" href="/unidades/{{ unidade.id }}/apontamentos?ver=todos&criterio={{ m.numero }}&verificacao={{ atual.id }}">{{ m.numero }}</a></td><td>{{ m.rotulo }}</td><td class="ocultar-celular">{{ classificacoes.get(m.classificacao, m.classificacao) }}</td><td>{{ sit(m.antes) }}</td><td>{{ sit(m.depois) }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p class="subtitulo">{{ vazio }}</p>{% endif %}
+{% endmacro %}
+{% block conteudo %}
+{% include "_unidade_topo.html" %}
+<p class="subtitulo">{% if anterior %}Comparação entre {{ anterior.concluida_em | datahora }} e {{ atual.concluida_em | datahora }}.{% else %}Primeira verificação concluída: tudo aparece como novo.{% endif %}</p>
+<div class="mudancas">
+<div class="indicador critico"><span class="indicador-icone">{{ icone("tendencia") }}</span><span><b>{{ comparacao.novos | length }}</b><span>novos apontamentos</span></span></div>
+<div class="indicador ok"><span class="indicador-icone">{{ icone("ok") }}</span><span><b>{{ comparacao.resolvidos | length }}</b><span>resolvidos</span></span></div>
+<div class="indicador conferir"><span class="indicador-icone">{{ icone("historico") }}</span><span><b>{{ comparacao.mudaram | length }}</b><span>mudaram de situação</span></span></div>
+<div class="indicador"><span class="indicador-icone">{{ icone("relogio") }}</span><span><b>{{ comparacao.persistentes | length }}</b><span>continuam</span></span></div>
+</div>
+<div class="grade grade-2">
+<section class="cartao" id="novos"><div class="cartao-titulo"><h2>{{ icone("tendencia") }} Novos apontamentos</h2></div>{{ tabela(comparacao.novos, "Nenhum apontamento novo.") }}</section>
+<section class="cartao" id="resolvidos"><div class="cartao-titulo"><h2>{{ icone("ok") }} Resolvidos</h2></div>{{ tabela(comparacao.resolvidos, "Nenhum critério resolvido.") }}</section>
+</div>
+<div class="grade grade-2">
+<section class="cartao" id="mudaram"><div class="cartao-titulo"><h2>{{ icone("historico") }} Mudaram de situação</h2></div>{{ tabela(comparacao.mudaram, "Nenhum.") }}</section>
+<section class="cartao" id="continuam"><div class="cartao-titulo"><h2>{{ icone("relogio") }} Continuam com apontamento</h2></div>{{ tabela(comparacao.persistentes, "Nenhum.") }}</section>
+</div>
+{% endblock %}

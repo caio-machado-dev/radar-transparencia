@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, trilha %}
+{% block titulo %}{{ "Editar " ~ unidade.nome if unidade else "Nova unidade" }} | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{% if unidade %}{{ trilha([("Início", "/"), ("Unidades", "/unidades"), (unidade.nome, "/unidades/%d" % unidade.id), ("Editar", "")]) }}
+{% else %}{{ trilha([("Início", "/"), ("Unidades", "/unidades"), ("Nova unidade", "")]) }}{% endif %}
+<div class="topo-pagina"><div>
+<h1>{{ "Editar unidade" if unidade else "Nova unidade" }}</h1>
+<p class="subtitulo">A unidade gestora cujo portal será comparado com a cartilha do PETP 2026.</p>
+</div></div>
+<div class="estreito">
+<form method="post" action="{{ '/unidades/%d/editar' % unidade.id if unidade else '/unidades/nova' }}" class="cartao formulario">
+<input type="hidden" name="csrf" value="{{ csrf(request) }}">
+<label class="campo {{ 'com-erro' if erros.nome }}">Nome da unidade
+<input type="text" name="nome" required maxlength="200" value="{{ valores.nome or '' }}" placeholder="Ex.: Controladoria-Geral do Estado">
+{% if erros.nome %}<small class="erro-campo">{{ erros.nome }}</small>{% endif %}</label>
+<label class="campo {{ 'com-erro' if erros.sitio }}">Site institucional
+<input type="url" name="sitio" required maxlength="500" value="{{ valores.sitio or '' }}" placeholder="https://orgao.se.gov.br">
+{% if erros.sitio %}<small class="erro-campo">{{ erros.sitio }}</small>{% else %}<small>Domínios aceitos: {{ dominios | join(", ") }}.</small>{% endif %}</label>
+<label class="campo {{ 'com-erro' if erros.portal }}"><span>Portal da transparência <span class="opcional">(opcional)</span></span>
+<input type="url" name="portal" maxlength="500" value="{{ valores.portal or '' }}" placeholder="https://orgao.se.gov.br/transparencia">
+{% if erros.portal %}<small class="erro-campo">{{ erros.portal }}</small>{% else %}<small>Em branco, o Radar procura o link do portal no site.</small>{% endif %}</label>
+<fieldset class="campo {{ 'com-erro' if erros.matriz }}"><legend>Matriz do PETP</legend>
+<div class="opcoes-linha">
+<label class="opcao"><input type="radio" name="matriz" value="2" {{ 'checked' if (valores.matriz or '2') == '2' }}><span><b>Matriz 2</b><small>A mais abrangente (padrão)</small></span></label>
+<label class="opcao"><input type="radio" name="matriz" value="1" {{ 'checked' if valores.matriz == '1' }}><span><b>Matriz 1</b><small>Unidades com menos exigências</small></span></label>
+</div>
+{% if erros.matriz %}<small class="erro-campo">{{ erros.matriz }}</small>{% endif %}</fieldset>
+<label class="opcao"><input type="checkbox" name="agendada" value="1" {{ 'checked' if valores.agendada or not unidade and valores == {} }}><span><b>Verificar toda semana</b><small>O Radar roda sozinho e mostra o que mudou.</small></span></label>
+{% if not unidade %}<label class="opcao"><input type="checkbox" name="verificar_agora" value="1" checked><span><b>Fazer a primeira verificação agora</b><small>Leva alguns minutos.</small></span></label>{% endif %}
+<div class="acoes-formulario">
+<button type="submit" class="botao botao-primario">{{ "Salvar" if unidade else "Cadastrar unidade" }}</button>
+<a class="botao botao-discreto" href="{{ '/unidades/%d' % unidade.id if unidade else '/unidades' }}">Cancelar</a>
+</div>
+</form>
+{% if unidade and usuario.admin %}
+<section class="cartao zona-perigo">
+<div class="cartao-titulo"><h2>{{ icone("lixeira") }} Excluir unidade</h2></div>
+<p class="subtitulo">Apaga a unidade, o histórico de verificações e as pendências. Não dá para desfazer.</p>
+<form method="post" action="/unidades/{{ unidade.id }}/excluir" data-confirmar="Excluir {{ unidade.nome }}? O histórico e as pendências também serão apagados.">
+<input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao botao-perigo">{{ icone("lixeira") }} Excluir unidade</button></form>
+</section>
+{% endif %}
+</div>
+{% endblock %}

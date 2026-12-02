@@ -1,0 +1,37 @@
+{% from "_macros.html" import icone, status, trilha %}
+{{ trilha([("Início", "/"), ("Unidades", "/unidades"), (unidade.nome, "")]) }}
+<div class="topo-pagina">
+<div>
+<h1>{{ unidade.nome }}</h1>
+<div class="etiquetas">
+<span class="tag tag-neutra">Matriz {{ unidade.matriz }}</span>
+<span class="tag tag-neutra">{{ icone("relogio") }} {{ "Verificação semanal" if unidade.agendada else "Sem verificação semanal" }}</span>
+<a class="tag tag-neutra" href="{{ unidade.sitio }}" rel="noopener noreferrer nofollow">{{ icone("externo") }} Site</a>
+{% if unidade.portal %}<a class="tag tag-neutra" href="{{ unidade.portal }}" rel="noopener noreferrer nofollow">{{ icone("externo") }} Portal da transparência</a>{% endif %}
+{% if atual %}<span class="tag tag-neutra">Verificada em {{ atual.concluida_em | datahora }}</span>{% endif %}
+</div>
+</div>
+<div class="acoes">
+{% if andamento %}
+<a class="botao botao-primario" href="/verificacoes/{{ andamento.id }}">{{ icone("relogio") }} Acompanhar verificação</a>
+{% else %}
+<form method="post" action="/unidades/{{ unidade.id }}/verificar"><input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao botao-primario">{{ icone("atualizar") }} Verificar agora</button></form>
+{% endif %}
+{% if atual and atual.resultado %}<a class="botao" href="/verificacoes/{{ atual.id }}/imprimir">{{ icone("imprimir") }} Relatório completo</a>{% endif %}
+<a class="botao botao-discreto" href="/unidades/{{ unidade.id }}/editar">{{ icone("editar") }} Editar</a>
+</div>
+</div>
+{% if historica %}
+<p class="alerta alerta-info">{{ icone("historico") }}<span>Você está vendo a verificação de <b>{{ atual.concluida_em | datahora }}</b>. <a href="/unidades/{{ unidade.id }}">Ir para a mais recente</a>.</span></p>
+{% endif %}
+{% if andamento %}
+<p class="alerta alerta-info">{{ icone("relogio") }}<span>Há uma verificação {{ "na fila" if andamento.status == "fila" else "em andamento" }}. <a href="/verificacoes/{{ andamento.id }}">Acompanhar</a>.</span></p>
+{% endif %}
+<nav class="abas" aria-label="Seções da unidade">
+{% for a in abas %}
+<a href="{{ a.link }}" {% if a.chave == aba %}aria-current="page"{% endif %}>{{ icone(a.icone) }} {{ a.texto }}
+{% if a.chave == "apontamentos" and visao %}<span class="contagem-aba">{{ visao.total_apontamentos }}</span>{% endif %}
+{% if a.chave == "pendencias" and pendencias %}<span class="contagem-aba">{{ pendencias | length }}</span>{% endif %}
+</a>
+{% endfor %}
+</nav>

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, tag_situacao, tag_classificacao %}
+{% block titulo %}Apontamentos: {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{% set base_link = "/unidades/%d/apontamentos" % unidade.id %}
+{% set extra = ("&verificacao=%d" % atual.id) if historica else "" %}
+{% include "_unidade_topo.html" %}
+{% if not visao %}{% include "_sem_verificacao.html" %}
+{% elif visao.erro %}<p class="alerta alerta-erro">{{ icone("x") }}<span><b>A verificação não concluiu.</b> {{ visao.erro }}</span></p>
+{% else %}
+<div class="filtros">
+<nav class="segmento" aria-label="Filtrar apontamentos">
+{% for chave, texto, n in [("abertos", "Em aberto", visao.total_apontamentos), ("novos", "A tratar", visao.novos | length), ("conhecidos", "Pendências conhecidas", visao.conhecidos | length), ("essenciais", "Essenciais", visao.essenciais_com_apontamento | length), ("todos", "Todos os critérios", visao.itens | length)] %}
+<a href="{{ base_link }}?ver={{ chave }}{{ extra }}" {% if ver == chave %}aria-current="page"{% endif %}>{{ texto }} ({{ n }})</a>
+{% endfor %}
+</nav>
+<label class="busca so-js">{{ icone("lupa") }}<span class="oculto">Buscar critério</span><input type="search" data-busca-lista placeholder="Buscar por número, nome ou base legal" autocomplete="off"></label>
+</div>
+
+{% if not itens %}
+<section class="cartao vazio">{{ icone("ok") }}<h2>Nada nesta lista</h2><p>Nenhum critério corresponde a este filtro.</p></section>
+{% else %}
+<div class="mestre-detalhe" data-mestre-detalhe>
+<nav class="lista-itens" aria-label="Critérios">
+{% set grupo = namespace(atual="") %}
+{% for i in itens %}
+{% set nome_grupo = i.nome_classificacao if ver != "todos" else i.guia.dimensao_nome %}
+{% if nome_grupo != grupo.atual %}{% set grupo.atual = nome_grupo %}<p class="grupo-lista">{{ nome_grupo }}</p>{% endif %}
+<a href="{{ base_link }}?ver={{ ver }}&criterio={{ i.numero }}{{ extra }}#{{ i.id }}" data-item="{{ i.id }}" data-busca="{{ i.numero }} {{ i.rotulo | lower }} {{ i.guia.base_legal | lower }}" {% if selecionado and i.numero == selecionado.numero %}class="ativo" aria-current="true"{% endif %}>
+<span class="numero">{{ i.numero }}</span>
+<span class="titulo-item">{{ i.rotulo }}</span>
+<span class="tags-item">{{ tag_situacao(i.classe, i.nome_situacao) }}{% if i.pendencia %}<span class="tag tag-conhecida">Conhecida</span>{% endif %}</span>
+</a>
+{% endfor %}
+<p class="vazio" data-sem-resultado hidden>Nenhum critério encontrado.</p>
+</nav>
+
+<div class="painel-detalhe">
+{% for i in itens %}
+<article class="detalhe {{ 'ativo' if selecionado and i.numero == selecionado.numero }}" id="{{ i.id }}" aria-labelledby="t-{{ i.id }}">
+<header class="detalhe-topo {{ i.classe }}">
+<div class="etiquetas">{{ tag_classificacao(i.classificacao, i.nome_classificacao) }}{{ tag_situacao(i.classe, i.nome_situacao) }}{% if i.pendencia %}<span class="tag tag-conhecida">Pendência conhecida</span>{% endif %}<span class="tag tag-neutra">{{ i.guia.dimensao_nome }}</span></div>
+<h2 id="t-{{ i.id }}"><span class="numero">{{ i.numero }}</span> {{ i.rotulo }}</h2>
+{% if i.guia.pergunta %}<p class="pergunta">{{ i.guia.pergunta }}</p>{% endif %}
+</header>
+<div class="detalhe-corpo">
+{% if i.pendencia %}
+<dl class="nota-pendencia">
+<div><dt>Justificativa</dt><dd>{{ i.pendencia.justificativa or "Não registrada" }}</dd></div>
+{% if i.pendencia.previsao %}<div><dt>Previsão</dt><dd>{{ i.pendencia.previsao }}</dd></div>{% endif %}
+{% if i.pendencia.responsavel %}<div><dt>Responsável</dt><dd>{{ i.pendencia.responsavel }}</dd></div>{% endif %}
+<a class="botao botao-pequeno acao" href="/unidades/{{ unidade.id }}/pendencias?numero={{ i.numero }}#formulario">{{ icone("editar") }} Editar</a>
+</dl>
+{% endif %}
+
+{% if i.tem_apontamento %}
+<section class="secao-detalhe">
+<h3>{{ icone("alerta") }} Por que foi apontado</h3>
+<ul class="motivos">
+{% for p in i.problemas %}<li>{{ icone("x") }}<span>{{ p | codigo }}</span></li>{% else %}<li>{{ icone("info") }}<span>{{ i.explicacao }}</span></li>{% endfor %}
+{% for a in i.alertas %}<li class="alerta-item">{{ icone("alerta") }}<span>{{ a | codigo }}</span></li>{% endfor %}
+</ul>
+</section>
+{% else %}
+<p class="alerta alerta-ok">{{ icone("ok") }}<span>{{ i.explicacao }}{% if i.alertas %} {{ i.alertas | join("; ") }}{% endif %}</span></p>
+{% endif %}
+
+{% if i.tem_apontamento %}
+<section class="secao-detalhe">
+<h3>{{ icone("ferramenta") }} Como corrigir</h3>
+<ol class="passos">
+{% if i.guia.orientacao %}<li><span>{{ i.guia.orientacao }}</span></li>{% endif %}
+{% if i.guia.secoes %}<li><span>Publique na seção esperada: {% for u in i.guia.secoes %}<a href="{{ u }}" rel="noopener noreferrer nofollow">{{ u }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span></li>{% endif %}
+{% if i.guia.faltando %}<li><span>Marque estes elementos no HTML{% if i.guia.tem_alternativas %} (basta uma das alternativas completa){% endif %}:
+<ul class="lista-marcacoes">{% for f in i.guia.faltando %}<li><code>{{ f.item }}</code> {{ f.descricao }}{% if f.grupo %} <span class="tag tag-neutra">alternativa {{ f.grupo }}</span>{% endif %}</li>{% endfor %}</ul></span></li>{% endif %}
+<li><span>Depois de corrigir, rode <b>Verificar agora</b> para confirmar e valide na homologação do Invoker.</span></li>
+</ol>
+</section>
+{% if i.guia.exemplo %}
+<section class="secao-detalhe">
+<h3>{{ icone("codigo") }} Exemplo de marcação</h3>
+<div class="codigo"><div class="codigo-topo"><span>Ajuste ao HTML do seu portal</span><button type="button" class="copiar so-js" data-copiar>Copiar</button></div><pre><code>{{ i.guia.exemplo }}</code></pre></div>
+</section>
+{% endif %}
+{% if i.guia.extras %}
+<details class="extras-detalhe secao-detalhe"><summary>Requisitos de atualidade, série histórica e formato</summary>
+<ul class="lista-extras">{% for e in i.guia.extras %}<li>{{ e }}</li>{% endfor %}</ul></details>
+{% endif %}
+{% endif %}
+</div>
+<footer class="detalhe-rodape">
+{% if i.guia.base_legal %}<span>{{ icone("livro") }} {{ i.guia.base_legal }}</span>{% endif %}
+<span class="acoes-rodape">
+{% if i.guia.link_cartilha %}<a class="botao botao-pequeno" href="{{ i.guia.link_cartilha }}" rel="noopener noreferrer">{{ icone("externo") }} Cartilha, p. {{ i.guia.pagina_cartilha }}</a>{% endif %}
+{% if i.tem_apontamento and not i.pendencia %}<a class="botao botao-pequeno" href="/unidades/{{ unidade.id }}/pendencias?numero={{ i.numero }}#formulario">{{ icone("marcador") }} Registrar pendência</a>{% endif %}
+</span>
+</footer>
+</article>
+{% endfor %}
+</div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

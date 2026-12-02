@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Relatório PETP: {{ unidade.nome }} | {{ nome_produto }}</title>
+<link rel="icon" href="/recursos/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/recursos/estilo.css">
+<script src="/recursos/app.js" defer></script>
+</head>
+<body class="plano">
+<header class="topo"><div class="largura">
+<a class="nome" href="/unidades/{{ unidade.id }}">{{ nome_produto }}</a>
+<nav aria-label="Relatório"><a href="/unidades/{{ unidade.id }}">Voltar à unidade</a></nav>
+</div></header>
+<main id="conteudo">
+{{ corpo }}
+</main>
+<footer><div class="largura"><p>{{ aviso_petp }}</p></div></footer>
+</body>
+</html>
