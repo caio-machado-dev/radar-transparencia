@@ -1,0 +1,13 @@
+# Pendências conhecidas da unidade: critérios que ela já sabe que não atende.
+# Use com: radar-transparencia petp <url> --pendencias este-arquivo.yaml
+#      ou: radar-transparencia plano resultados/plano-petp.json --pendencias este-arquivo.yaml
+# O número é o do critério na cartilha do PETP (ex.: "10.6"). Os textos abaixo são fictícios.
+
+pendencias:
+  - numero: "10.6"
+    justificativa: Balancetes em migração para o novo sistema contábil.
+    previsao: março de 2027
+    responsavel: Setor de contabilidade
+  - numero: "2.3"
+    justificativa: Currículo do dirigente aguardando revisão.
+    previsao: janeiro de 2027

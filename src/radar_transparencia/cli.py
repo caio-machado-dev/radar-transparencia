@@ -6,11 +6,13 @@ Exemplos:
     radar-transparencia painel resultados/relatorio.json --saida site/
     radar-transparencia criterios
     radar-transparencia petp https://orgao.se.gov.br --nome "Órgão" --saida resultados/
+    radar-transparencia plano resultados/plano-petp.json --pendencias pendencias.yaml
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import UTC, datetime
 from importlib.resources import files
@@ -22,7 +24,9 @@ from radar_transparencia.checker import avaliar_orgao
 from radar_transparencia.crawler import criar_fetcher
 from radar_transparencia.models import Alvo, ResultadoOrgao, carregar_alvos, carregar_criterios
 from radar_transparencia.painel import gerar_painel
+from radar_transparencia.pendencias import carregar_pendencias
 from radar_transparencia.petp import avaliar_petp, carregar_matriz
+from radar_transparencia.plano_web import gerar_plano
 from radar_transparencia.relatorio_petp import para_json_petp, para_markdown_petp
 from radar_transparencia.report import para_csv, para_json, para_markdown
 
@@ -105,6 +109,7 @@ def cmd_painel(args) -> int:
 
 def cmd_petp(args) -> int:
     matriz = carregar_matriz(caminho_criterios(args.criterios))
+    pendencias = carregar_pendencias(args.pendencias)
     nome = args.nome or urlparse(args.url).netloc or args.url
     # Seções com tabelas grandes (folha, diárias) podem demorar: o tempo limite é maior.
     fetch = criar_fetcher(timeout=60.0, intervalo=args.intervalo)
@@ -112,15 +117,28 @@ def cmd_petp(args) -> int:
     avaliacao = avaliar_petp(
         nome, args.url, matriz, fetch, portal=args.portal or "", numero_matriz=args.matriz
     )
-    texto = para_markdown_petp(avaliacao, matriz)
+    texto = para_markdown_petp(avaliacao, matriz, pendencias)
     if args.saida is None:
         print(texto)
     else:
         args.saida.mkdir(parents=True, exist_ok=True)
         (args.saida / "plano-petp.md").write_text(texto, encoding="utf-8")
-        (args.saida / "plano-petp.json").write_text(para_json_petp(avaliacao), encoding="utf-8")
-        print(f"Plano salvo em {args.saida}/ (plano-petp.md, plano-petp.json)")
+        dados = json.loads(para_json_petp(avaliacao, pendencias))
+        gerar_plano(dados, matriz, args.saida)
+        print(f"Plano salvo em {args.saida}/ (plano-petp.html, plano-petp.md, plano-petp.json)")
+        print(f"Abra {args.saida / 'plano-petp.html'} no navegador.")
     return 1 if avaliacao.erro else 0
+
+
+def cmd_plano(args) -> int:
+    if not args.json.is_file():
+        raise SystemExit(f"Plano não encontrado: {args.json}")
+    matriz = carregar_matriz(caminho_criterios(args.criterios))
+    pendencias = carregar_pendencias(args.pendencias)
+    saida = args.saida or args.json.parent
+    gerar_plano(args.json, matriz, saida, pendencias)
+    print(f"Relatório salvo em {saida / 'plano-petp.html'}")
+    return 0
 
 
 def construir_parser() -> argparse.ArgumentParser:
@@ -178,10 +196,27 @@ def construir_parser() -> argparse.ArgumentParser:
                    help="matriz do PETP da unidade (padrão: 2, a mais abrangente)")
     p.add_argument("--criterios", default=MATRIZ_PETP,
                    help=f"matriz embutida ({MATRIZ_PETP}) ou caminho para um YAML próprio")
-    p.add_argument("--saida", type=Path, help="pasta onde salvar plano-petp.md e .json")
+    p.add_argument("--saida", type=Path,
+                   help="pasta onde salvar o plano (plano-petp.html, .md e .json)")
+    p.add_argument("--pendencias", type=Path,
+                   help="YAML com pendências já conhecidas (número, justificativa, previsão)")
     p.add_argument("--intervalo", type=float, default=1.0,
                    help="segundos entre requisições (padrão: 1)")
     p.set_defaults(func=cmd_petp)
+
+    p = sub.add_parser(
+        "plano",
+        help="refaz o relatório HTML do PETP a partir de um plano-petp.json",
+        description="Gera de novo o plano-petp.html sem visitar o portal, por exemplo depois "
+        "de atualizar o arquivo de pendências conhecidas.",
+    )
+    p.add_argument("json", type=Path, help="caminho do plano-petp.json")
+    p.add_argument("--pendencias", type=Path,
+                   help="YAML com pendências já conhecidas (número, justificativa, previsão)")
+    p.add_argument("--criterios", default=MATRIZ_PETP,
+                   help=f"matriz embutida ({MATRIZ_PETP}) ou caminho para um YAML próprio")
+    p.add_argument("--saida", type=Path, help="pasta do relatório (padrão: a pasta do JSON)")
+    p.set_defaults(func=cmd_plano)
     return parser
 
 

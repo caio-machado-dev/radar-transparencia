@@ -620,3 +620,123 @@ def test_avaliar_petp_trata_pagina_de_erro_com_http_200_como_secao_ausente():
     assert balancete.situacao == SEM_SECAO
     assert "mensagem de erro" in balancete.problemas[0]
     assert "Matriz 2" in balancete.alertas[0]
+
+
+# --- plano do PETP em HTML e pendências conhecidas ---------------------------------
+
+from radar_transparencia.pendencias import carregar_pendencias  # noqa: E402
+from radar_transparencia.plano_web import gerar_plano, plano_html  # noqa: E402
+
+
+def _pendencias(tmp_path, conteudo):
+    arquivo = tmp_path / "pendencias.yaml"
+    arquivo.write_text(conteudo, encoding="utf-8")
+    return arquivo
+
+
+def test_pendencias_conhecidas_saem_dos_apontamentos_novos(tmp_path):
+    matriz = _matriz_teste()
+    arquivo = _pendencias(tmp_path, 'pendencias:\n  - numero: "7.1"\n'
+                          "    justificativa: Sistema novo em implantação\n"
+                          "    previsao: março de 2027\n")
+    pendencias = carregar_pendencias(arquivo)
+    avaliacao = avaliar_petp("Órgão", SITE, matriz, fetch_petp, hoje=date(2026, 12, 2))
+    texto = para_markdown_petp(avaliacao, matriz, pendencias)
+    novos = texto.split("## O que corrigir, por prioridade")[1].split("## Pendências conhecidas")[0]
+    conhecidas = texto.split("## Pendências conhecidas")[1].split("## Detalhe")[0]
+    assert "| 7.1 " not in novos and "| 4.1 " in novos
+    assert "| 7.1 " in conhecidas and "março de 2027" in conhecidas
+    dados = json.loads(para_json_petp(avaliacao, pendencias))
+    por_numero = {c["numero"]: c for c in dados["criterios"]}
+    assert por_numero["7.1"]["pendencia"]["previsao"] == "março de 2027"
+    assert por_numero["4.1"]["pendencia"] is None
+
+
+def test_pendencia_repetida_e_recusada(tmp_path):
+    arquivo = _pendencias(tmp_path, "pendencias:\n  - numero: '1.1'\n  - numero: '1.1'\n")
+    with pytest.raises(ValueError, match="repetida"):
+        carregar_pendencias(arquivo)
+
+
+def test_plano_html_prioriza_explica_e_nao_tem_nota():
+    matriz = _matriz_teste()
+    avaliacao = avaliar_petp("Órgão", SITE, matriz, fetch_petp, hoje=date(2026, 12, 2))
+    html = plano_html(json.loads(para_json_petp(avaliacao)), matriz)
+    corrigir = html.split('id="t-corrigir"')[1].split('id="t-ok"')[0]
+    assert corrigir.index('id="c-4-1"') < corrigir.index('id="c-7-1"')  # essencial primeiro
+    assert "Essenciais com apontamento" in html
+    assert "Publicar." in html  # orientação vinda da matriz
+    assert "serigyItem=&quot;valorEmpenhado&quot;" not in html  # 4.1 tem a marcação
+    assert "serigyItem=&quot;nomeBeneficiario&quot;" in html  # exemplo do que falta
+    assert 'data-marcar="7.1:resolvido"' in html
+    # sem nota: a única porcentagem é a regra do selo citada da cartilha
+    assert re.findall(r"\d+(?:[.,]\d+)?%", html) == ["75%"]
+    assert "—" not in html
+
+
+def test_plano_html_escapa_texto_do_portal():
+    dados = {
+        "nome": "<script>x</script>",
+        "sitio": "javascript:alert(1)",
+        "portal": "https://ok.gov.br",
+        "avaliado_em": "2026-12-02T10:00:00-03:00",
+        "criterios": [
+            {
+                "numero": "1.1",
+                "rotulo": '"><b>',
+                "classificacao": "essencial",
+                "situacao": "pendente",
+                "problemas": ['<img src=x> `<i>`'],
+                "alertas": [],
+                "faltando": [{"item": '"><u>', "descricao": "d", "url": "data:x"}],
+                "secoes": ["javascript:x"],
+                "pendencia": {"numero": "1.1", "justificativa": "<em>j</em>"},
+            }
+        ],
+        "paginas": {"javascript:void(0)": "ok"},
+    }
+    html = plano_html(dados)
+    assert "<script>x" not in html and "<h3>\"><b>" not in html and "<img" not in html
+    assert "<u>" not in html and "<em>j" not in html and "<i>" not in html
+    assert 'href="javascript:' not in html and 'href="data:' not in html
+    assert "<code>&lt;i&gt;</code>" in html  # crases viram código, já escapado
+
+
+def test_cli_petp_grava_relatorio_html_com_csp(tmp_path, monkeypatch):
+    monkeypatch.setattr("radar_transparencia.cli.criar_fetcher", lambda **_: fetch_petp)
+    assert main(["petp", SITE, "--nome", "Órgão", "--saida", str(tmp_path)]) == 0
+    html = (tmp_path / "plano-petp.html").read_text(encoding="utf-8")
+    assert "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'" in html
+    assert re.findall(r"<script[^>]*>.*?</script>", html, re.S) == [
+        '<script src="app.js" defer></script>'
+    ]
+    assert " style=" not in html
+    for nome in ("estilo.css", "app.js", "favicon.svg"):
+        assert (tmp_path / nome).is_file()
+
+
+def test_cli_plano_refaz_html_com_pendencias_sem_visitar_o_portal(tmp_path, monkeypatch):
+    monkeypatch.setattr("radar_transparencia.cli.criar_fetcher", lambda **_: fetch_petp)
+    assert main(["petp", SITE, "--nome", "Órgão", "--saida", str(tmp_path / "a")]) == 0
+
+    def proibido(**_):
+        raise AssertionError("o comando plano não deve acessar a internet")
+
+    monkeypatch.setattr("radar_transparencia.cli.criar_fetcher", proibido)
+    arquivo = _pendencias(tmp_path, 'pendencias:\n  - numero: "4.1"\n    justificativa: Em curso\n')
+    destino = tmp_path / "b"
+    assert main(["plano", str(tmp_path / "a" / "plano-petp.json"),
+                 "--pendencias", str(arquivo), "--saida", str(destino)]) == 0
+    html = (destino / "plano-petp.html").read_text(encoding="utf-8")
+    assert "Pendência conhecida" in html and "Em curso" in html
+    assert json.loads((destino / "plano-petp.json").read_text(encoding="utf-8"))["criterios"]
+
+
+def test_gerar_plano_aceita_json_sem_campos_novos(tmp_path):
+    """Planos salvos antes desta versão (sem `secoes`, `grupo` e `pendencia`) continuam abrindo."""
+    dados = {"nome": "Antigo", "criterios": [
+        {"numero": "8.2", "rotulo": "Editais", "classificacao": "obrigatoria",
+         "situacao": "conferir", "problemas": ["Marcações não encontradas: `x`."],
+         "faltando": [{"item": "x", "descricao": "X", "url": "https://a.gov.br/l"}]}]}
+    criados = gerar_plano(dados, _matriz_teste(), tmp_path)
+    assert (tmp_path / "plano-petp.html") in criados

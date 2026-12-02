@@ -81,6 +81,30 @@ O robô do TCE-SE (Serigy) avalia o portal pelas marcações `serigySchema` e `s
 
 Os apontamentos vêm em ordem de prioridade (essenciais primeiro: um essencial não atendido tira o selo), com a base legal e a página da cartilha. A matriz padrão é a 2; use `--matriz 1` se for o caso da unidade. O plano não calcula o índice oficial: confirme cada correção na homologação do Invoker.
 
+### Relatório em HTML
+
+Além do Markdown e do JSON, o comando grava `plano-petp.html`, que abre direto no navegador:
+
+- **sinais de alerta** no topo: critérios essenciais e HASH do Invoker;
+- **mapa da cartilha** com os 66 critérios por dimensão, coloridos pela situação;
+- **um cartão por apontamento**, com "por que foi apontado", "como corrigir", a lista de marcações para publicar e o exemplo de código com botão de copiar;
+- filtros por situação, classificação e texto, e caixas "Resolvido" para acompanhar a correção (ficam salvas só no navegador);
+- **versão para imprimir**, que vira o relatório em papel com caixas para marcar.
+
+### Pendências conhecidas
+
+Tem coisa que a unidade já sabe que não atende e está em andamento? Registre num YAML ([exemplo](docs/exemplos/pendencias.yaml)) com número do critério, justificativa, previsão e responsável. O plano separa os apontamentos **novos** das **pendências conhecidas**, e avisa quando uma pendência registrada já não tem apontamento.
+
+```bash
+uv run radar-transparencia petp https://orgao.se.gov.br --nome "Órgão" \
+  --pendencias pendencias.yaml --saida resultados/orgao
+
+# Atualizou as pendências? Refaça o relatório sem visitar o portal de novo:
+uv run radar-transparencia plano resultados/orgao/plano-petp.json --pendencias pendencias.yaml
+```
+
+O plano de uma unidade é gerado só na sua máquina. Ele não vai para o painel público.
+
 ## Painel
 
 O painel mostra uma matriz de órgãos por item, uma página por órgão (com checklist para imprimir e planilha CSV) e a explicação do método. É HTML estático, sem fontes ou arquivos de terceiros.
@@ -128,7 +152,7 @@ Contribuições são muito bem-vindas, principalmente de quem trabalha com trans
 - reportar portais em que o Radar erra (falso positivo ou falso negativo);
 - pegar uma issue marcada como `good first issue`.
 
-Leia o [CONTRIBUTING.md](CONTRIBUTING.md). **Nunca envie dados ou documentos internos de órgãos públicos**: use apenas legislação e documentos já publicados.
+As branches seguem o GitFlow: `main` (versões lançadas), `develop` (integração) e `feature/*`, `release/*` e `hotfix/*`. Pull requests vão para a `develop`. Leia o [CONTRIBUTING.md](CONTRIBUTING.md). **Nunca envie dados ou documentos internos de órgãos públicos**: use apenas legislação e documentos já publicados.
 
 ## Licença
 
@@ -151,4 +175,6 @@ uv sync
 uv run radar-transparencia avaliar https://portal.example.gov.br
 ```
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). License: MIT.
+For units audited by Sergipe's state transparency program (PETP, TCE-SE), the `petp` command checks the portal against the 66 criteria of the public 2026 guide and writes an action plan (`plano-petp.html`, `.md`, `.json`): what is missing, why, and how to fix it, ordered by priority, with a printable version. Known pending items can be registered in a YAML file so the plan separates them from new findings.
+
+Contributions are welcome. Branches follow GitFlow (`main`, `develop`, `feature/*`, `release/*`, `hotfix/*`). See [CONTRIBUTING.md](CONTRIBUTING.md). License: MIT.
