@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status, variacao %}
+{% set secao = "painel" %}
+{% block titulo %}Painel | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina"><div class="largura">
+<div class="cabecalho-linha">
+<div>
+<p class="sobretitulo">{{ usuario.orgao.nome }}</p>
+<h1>Painel</h1>
+<p>Situação de cada unidade na última verificação contra a cartilha do PETP.</p>
+</div>
+<a class="botao principal" href="/unidades/nova">Nova unidade</a>
+</div>
+<dl class="kpis">
+<div><dt>Unidades</dt><dd>{{ totais.unidades }}</dd></div>
+<div><dt>Apontamentos em aberto</dt><dd>{{ totais.apontamentos }}</dd></div>
+<div class="{{ 'destaca' if totais.novos }}"><dt>Novos desde a verificação anterior</dt><dd>{{ totais.novos }}</dd></div>
+<div><dt>Verificações em andamento</dt><dd>{{ totais.andamento }}</dd></div>
+</dl>
+</div></div>
+
+<div class="largura">
+{% if not resumos %}
+<section class="estado-vazio">
+<h2>Nenhuma unidade cadastrada</h2>
+<p>Cadastre o site da sua unidade gestora para fazer a primeira verificação. Ela leva alguns minutos, porque o Radar espera um segundo entre as páginas para não sobrecarregar o portal.</p>
+<p><a class="botao principal" href="/unidades/nova">Cadastrar a primeira unidade</a></p>
+</section>
+{% else %}
+<ul class="grade-unidades">
+{% for r in resumos %}
+{% set u = r.unidade %}
+<li class="cartao-unidade">
+<div class="cartao-unidade-topo">
+<h2><a href="/unidades/{{ u.id }}">{{ u.nome }}</a></h2>
+<span class="matriz">Matriz {{ u.matriz }}</span>
+</div>
+<p class="endereco">{{ u.sitio }}</p>
+{% if r.andamento %}
+<p class="andamento">{{ status(r.andamento) }} <a href="/verificacoes/{{ r.andamento.id }}">Acompanhar</a></p>
+{% endif %}
+{% if r.ultima %}
+{% if r.ultima.total_apontamentos is not none %}
+<p class="numero-grande"><b>{{ r.ultima.total_apontamentos }}</b>
+<span>{{ "apontamento" if r.ultima.total_apontamentos == 1 else "apontamentos" }}</span>
+{{ variacao(r.variacao) }}</p>
+{% else %}
+<p class="numero-grande erro"><span>Última verificação não concluída</span></p>
+{% endif %}
+{% if r.novos %}
+<p class="novos"><b>{{ plural(r.novos | length, "apontamento novo", "apontamentos novos") }}:</b>
+{% for m in r.novos[:4] %}<a href="/verificacoes/{{ r.ultima.id }}#c-{{ m.numero | replace('.', '-') }}">{{ m.numero }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if r.novos | length > 4 %}…{% endif %}</p>
+{% endif %}
+<p class="meta-unidade">Verificada em {{ r.ultima.concluida_em | datahora }}
+{% if r.pendencias %} · {{ plural(r.pendencias, "pendência conhecida", "pendências conhecidas") }}{% endif %}</p>
+{% else %}
+<p class="numero-grande vazio"><span>Ainda não verificada</span></p>
+{% endif %}
+<div class="cartao-unidade-acoes">
+{% if r.ultima and r.ultima.resultado %}<a class="botao" href="/verificacoes/{{ r.ultima.id }}">Ver relatório</a>{% endif %}
+{% if not r.andamento %}
+<form method="post" action="/unidades/{{ u.id }}/verificar">
+<input type="hidden" name="csrf" value="{{ csrf(request) }}">
+<button type="submit" class="botao">Verificar agora</button>
+</form>
+{% endif %}
+</div>
+</li>
+{% endfor %}
+</ul>
+{% endif %}
+</div>
+{% endblock %}

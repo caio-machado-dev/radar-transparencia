@@ -142,6 +142,89 @@ def cmd_plano(args) -> int:
     return 0
 
 
+# --- plataforma web (requer o extra "web") -----------------------------------------
+
+
+def _plataforma():
+    try:
+        from radar_transparencia.plataforma import config, db  # noqa: F401
+    except ImportError as exc:
+        raise SystemExit(
+            "A plataforma precisa das dependências web: uv sync --extra web "
+            f"(faltou: {exc.name})"
+        ) from exc
+    from radar_transparencia.plataforma.config import ConfiguracaoInvalida, carregar_config
+
+    try:
+        return carregar_config()
+    except ConfiguracaoInvalida as exc:
+        raise SystemExit(str(exc)) from exc
+
+
+def cmd_migrar(args) -> int:
+    config = _plataforma()
+    from radar_transparencia.plataforma.db import migrar
+
+    migrar(config.database_url)
+    print("Banco de dados atualizado.")
+    return 0
+
+
+def cmd_criar_admin(args) -> int:
+    import getpass
+    import os
+
+    config = _plataforma()
+    from radar_transparencia.plataforma import servicos
+    from radar_transparencia.plataforma.db import criar_engine, criar_fabrica, sessao_de
+    from radar_transparencia.plataforma.seguranca import problema_na_senha
+
+    senha = os.environ.get("RADAR_SENHA_ADMIN") or getpass.getpass("Senha do administrador: ")
+    if problema := problema_na_senha(senha):
+        raise SystemExit(problema)
+    fabrica = criar_fabrica(criar_engine(config.database_url))
+    with sessao_de(fabrica) as sessao:
+        if servicos.usuario_por_email(sessao, args.email):
+            raise SystemExit(f"Já existe uma conta com o e-mail {args.email}.")
+        orgao, admin = servicos.criar_orgao_com_admin(
+            sessao, args.orgao, args.nome, args.email, senha
+        )
+        print(f"Órgão \"{orgao.nome}\" criado. Entre com {admin.email}.")
+    return 0
+
+
+def cmd_servidor(args) -> int:
+    config = _plataforma()
+    import uvicorn
+
+    if args.migrar:
+        from radar_transparencia.plataforma.db import migrar
+
+        migrar(config.database_url)
+    uvicorn.run(
+        "radar_transparencia.plataforma.app:criar_app",
+        factory=True,
+        host=args.host,
+        port=args.porta,
+        reload=args.recarregar,
+        proxy_headers=True,
+        forwarded_allow_ips=args.proxies,
+    )
+    return 0
+
+
+def cmd_worker(args) -> int:
+    import logging
+
+    config = _plataforma()
+    from radar_transparencia.plataforma.db import criar_engine, criar_fabrica
+    from radar_transparencia.plataforma.worker import rodar
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    rodar(criar_fabrica(criar_engine(config.database_url)), config)
+    return 0
+
+
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="radar-transparencia",
@@ -218,6 +301,28 @@ def construir_parser() -> argparse.ArgumentParser:
                    help=f"matriz embutida ({MATRIZ_PETP}) ou caminho para um YAML próprio")
     p.add_argument("--saida", type=Path, help="pasta do relatório (padrão: a pasta do JSON)")
     p.set_defaults(func=cmd_plano)
+
+    p = sub.add_parser("servidor", help="inicia a plataforma web (requer o extra web)")
+    p.add_argument("--host", default="127.0.0.1", help="endereço (padrão: 127.0.0.1)")
+    p.add_argument("--porta", type=int, default=8000, help="porta (padrão: 8000)")
+    p.add_argument("--migrar", action="store_true", help="aplica as migrações antes de iniciar")
+    p.add_argument("--recarregar", action="store_true", help="recarrega ao mudar o código")
+    p.add_argument("--proxies", default="127.0.0.1",
+                   help="IPs do proxy reverso confiáveis para X-Forwarded-* (padrão: 127.0.0.1)")
+    p.set_defaults(func=cmd_servidor)
+
+    p = sub.add_parser("worker", help="executa as verificações da fila e as agendadas")
+    p.set_defaults(func=cmd_worker)
+
+    p = sub.add_parser("migrar", help="cria ou atualiza as tabelas do banco da plataforma")
+    p.set_defaults(func=cmd_migrar)
+
+    p = sub.add_parser("criar-admin", help="cria um órgão e o primeiro administrador",
+                       description="A senha é pedida no terminal ou lida de RADAR_SENHA_ADMIN.")
+    p.add_argument("--orgao", required=True, help="nome do órgão")
+    p.add_argument("--nome", required=True, help="nome do administrador")
+    p.add_argument("--email", required=True, help="e-mail de acesso")
+    p.set_defaults(func=cmd_criar_admin)
     return parser
 
 

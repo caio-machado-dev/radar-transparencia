@@ -9,3 +9,9 @@ build/
 resultados/
 site/
 .DS_Store
+
+# plataforma
+*.db
+*.db-shm
+*.db-wal
+.env

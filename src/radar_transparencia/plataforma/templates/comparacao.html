@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import situacao %}
+{% block titulo %}Comparação: {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% macro tabela(itens, vazio) %}
+{% if itens %}
+<div class="tabela-rolagem"><table class="tabela">
+<thead><tr><th scope="col">Nº</th><th scope="col">Critério</th><th scope="col">Classificação</th><th scope="col">Antes</th><th scope="col">Agora</th></tr></thead>
+<tbody>
+{% for m in itens %}
+<tr><td class="num"><a href="/verificacoes/{{ verificacao.id }}#c-{{ m.numero | replace('.', '-') }}">{{ m.numero }}</a></td>
+<td>{{ m.rotulo }}</td><td>{{ classificacoes.get(m.classificacao, m.classificacao) }}</td>
+<td>{{ situacao(m.antes) }}</td><td>{{ situacao(m.depois) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="nota">{{ vazio }}</p>{% endif %}
+{% endmacro %}
+{% block conteudo %}
+<div class="cabecalho-pagina"><div class="largura">
+<p class="trilha"><a href="/">Painel</a> / <a href="/unidades/{{ unidade.id }}">{{ unidade.nome }}</a> / <a href="/verificacoes/{{ verificacao.id }}">Relatório</a></p>
+<h1>O que mudou</h1>
+<p>{% if anterior %}De {{ anterior.concluida_em | datahora }} para {{ verificacao.concluida_em | datahora }}.{% else %}Esta é a primeira verificação concluída: tudo aparece como novo.{% endif %}</p>
+<ul class="mudancas mudancas-grandes">
+<li class="m-novos"><b>{{ comparacao.novos | length }}</b><span>novos apontamentos</span></li>
+<li class="m-resolvidos"><b>{{ comparacao.resolvidos | length }}</b><span>resolvidos</span></li>
+<li class="m-mudaram"><b>{{ comparacao.mudaram | length }}</b><span>mudaram de situação</span></li>
+<li class="m-persistentes"><b>{{ comparacao.persistentes | length }}</b><span>continuam</span></li>
+</ul>
+</div></div>
+<div class="largura">
+<section class="painel-bloco"><h2>Novos apontamentos</h2>{{ tabela(comparacao.novos, "Nenhum apontamento novo.") }}</section>
+<section class="painel-bloco"><h2>Resolvidos</h2>{{ tabela(comparacao.resolvidos, "Nenhum critério resolvido desde a verificação anterior.") }}</section>
+<section class="painel-bloco"><h2>Mudaram de situação</h2>{{ tabela(comparacao.mudaram, "Nenhum.") }}</section>
+<section class="painel-bloco"><h2>Continuam com apontamento</h2>{{ tabela(comparacao.persistentes, "Nenhum.") }}</section>
+</div>
+{% endblock %}

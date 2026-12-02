@@ -1,0 +1,15 @@
+{% macro status(v) -%}
+{% set s = status_verificacao(v.status) %}<span class="status status-{{ s[0] }}">{{ s[1] }}</span>
+{%- endmacro %}
+
+{% macro variacao(n) -%}
+{% if n is none %}{% elif n > 0 %}<span class="variacao piorou" title="Mais apontamentos que na verificação anterior">+{{ n }}</span>{% elif n < 0 %}<span class="variacao melhorou" title="Menos apontamentos que na verificação anterior">{{ n }}</span>{% else %}<span class="variacao igual" title="Mesmo número da verificação anterior">=</span>{% endif %}
+{%- endmacro %}
+
+{% macro situacao(s) -%}
+{% set c = situacao_criterio(s) %}<span class="selo selo-{{ c[0] }}">{{ c[1] }}</span>
+{%- endmacro %}
+
+{% macro csrf_campo() -%}
+<input type="hidden" name="csrf" value="{{ csrf(request) }}">
+{%- endmacro %}

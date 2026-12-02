@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+<div class="largura estado-vazio erro-pagina">
+<p class="codigo-erro">{{ codigo }}</p>
+<h1>{{ titulo }}</h1>
+{% if detalhe %}<p>{{ detalhe }}</p>{% endif %}
+<p><a class="botao" href="/">Voltar ao painel</a></p>
+</div>
+{% endblock %}

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 
@@ -71,6 +72,19 @@ SITUACOES = {
     ),
 }
 PROBLEMAS = (SEM_SECAO, PENDENTE, CONFERIR)
+
+
+@dataclass(frozen=True)
+class Opcoes:
+    """Diferenças entre o arquivo gerado pela CLI e o relatório dentro da plataforma."""
+
+    link_json: str = "plano-petp.json"
+    # caixas de marcar salvas no navegador: só no arquivo local, de uso individual
+    marcacoes_locais: bool = True
+    # endereço para editar as pendências (na plataforma); vazio esconde o link
+    link_pendencias: str = ""
+    # na plataforma o cabeçalho da página já mostra a unidade
+    com_capa: bool = True
 NAO_CONFERE = (
     "Se o conteúdo está completo e correto: a ferramenta vê marcações, não lê os dados.",
     "Se os filtros têm os parâmetros mínimos e se a busca traz resultados relevantes.",
@@ -131,7 +145,7 @@ def _exemplo(faltando: list[dict], schema: str) -> str:
 # --- partes da página ---------------------------------------------------------
 
 
-def _capa(dados: dict, conta: dict[str, int], fonte: str) -> str:
+def _capa(dados: dict, conta: dict[str, int], fonte: str, opcoes: Opcoes) -> str:
     matriz = (dados.get("matriz") or "PETP").split("(")[0].strip()
     numero_matriz = dados.get("matriz_numero")
     rotulo_matriz = f"{matriz}, Matriz {numero_matriz}" if numero_matriz else matriz
@@ -171,7 +185,7 @@ def _capa(dados: dict, conta: dict[str, int], fonte: str) -> str:
 </div>
 <p class="acoes">
 <button type="button" class="botao principal so-js" data-imprimir>Imprimir relatório</button>
-<a class="botao" href="plano-petp.json" download>Baixar dados (JSON)</a>
+<a class="botao" href="{escape(opcoes.link_json)}" download>Baixar dados (JSON)</a>
 {cartilha}
 </p>
 </div>
@@ -262,7 +276,7 @@ def _mapa(criterios: list[dict], matriz: Matriz | None) -> str:
 </section>"""
 
 
-def _como_corrigir(c: dict, criterio: CriterioPETP | None) -> str:
+def _como_corrigir(c: dict, criterio: CriterioPETP | None, opcoes: Opcoes) -> str:
     passos = []
     if criterio and criterio.orientacao:
         passos.append(f"<p>{escape(criterio.orientacao)}</p>")
@@ -279,12 +293,14 @@ def _como_corrigir(c: dict, criterio: CriterioPETP | None) -> str:
                 continue
             vistos.add(chave)
             grupo = f" (alternativa {escape(f['grupo'])})" if f.get("grupo") else ""
-            marca = escape(f"{c['numero']}:{f.get('item')}:{f.get('url')}")
-            itens.append(
-                f'<li><label><input type="checkbox" data-marcar="{marca}">'
+            texto = (
                 f"<span>{escape(f.get('descricao') or '')}{grupo} "
-                f"<code>{escape(f.get('item') or '')}</code></span></label></li>"
+                f"<code>{escape(f.get('item') or '')}</code></span>"
             )
+            if opcoes.marcacoes_locais:
+                marca = escape(f"{c['numero']}:{f.get('item')}:{f.get('url')}")
+                texto = f'<label><input type="checkbox" data-marcar="{marca}">{texto}</label>'
+            itens.append(f"<li>{texto}</li>")
         aviso = ""
         if any(f.get("grupo") for f in faltando):
             aviso = '<p class="nota">Basta uma das alternativas completa.</p>'
@@ -319,7 +335,9 @@ def _como_corrigir(c: dict, criterio: CriterioPETP | None) -> str:
     return "".join(passos) or "<p>Veja a orientação da cartilha.</p>"
 
 
-def _cartao(c: dict, criterio: CriterioPETP | None, matriz: Matriz | None, fonte: str) -> str:
+def _cartao(
+    c: dict, criterio: CriterioPETP | None, matriz: Matriz | None, fonte: str, opcoes: Opcoes
+) -> str:
     situacao = c["situacao"]
     classe_sit, nome_sit = SITUACOES[situacao][0], SITUACOES[situacao][1]
     classificacao = c.get("classificacao") or ""
@@ -337,10 +355,13 @@ def _cartao(c: dict, criterio: CriterioPETP | None, matriz: Matriz | None, fonte
             campos.append(("Previsão", pendencia["previsao"]))
         if pendencia.get("responsavel"):
             campos.append(("Responsável", pendencia["responsavel"]))
+        editar = ""
+        if opcoes.link_pendencias:
+            editar = f'<a class="editar" href="{escape(opcoes.link_pendencias)}">Editar</a>'
         nota_pendencia = (
             '<dl class="nota-pendencia">'
             + "".join(f"<div><dt>{t}</dt><dd>{escape(v)}</dd></div>" for t, v in campos)
-            + "</dl>"
+            + f"{editar}</dl>"
         )
 
     motivos = [_texto(p) for p in c.get("problemas") or []] or ["Sem detalhe adicional."]
@@ -366,33 +387,43 @@ def _cartao(c: dict, criterio: CriterioPETP | None, matriz: Matriz | None, fonte
     rodape.append(_pagina_cartilha(fonte, c.get("pagina_cartilha")))
 
     busca = " ".join([c["numero"], c.get("rotulo") or "", base]).lower()
-    resolvido = escape(f"{c['numero']}:resolvido")
+    resolvido = ""
+    if opcoes.marcacoes_locais:
+        marca = escape(f"{c['numero']}:resolvido")
+        resolvido = (
+            f'<label class="resolvido"><input type="checkbox" data-marcar="{marca}">'
+            "<span>Resolvido</span></label>"
+        )
+    elif opcoes.link_pendencias and not pendencia:
+        resolvido = (
+            f'<a class="resolvido" href="{escape(opcoes.link_pendencias)}?numero='
+            f'{escape(c["numero"])}#nova">Registrar pendência</a>'
+        )
     return f"""<li class="cartao" id="{_ident(c["numero"])}" data-situacao="{classe_sit}"
  data-classe="{escape(classificacao)}" data-conhecida="{"sim" if pendencia else "nao"}"
  data-busca="{escape(busca)}">
 <div class="cartao-topo">
 <span class="numero">{escape(c["numero"])}</span>
 <div class="cartao-titulo"><h3>{escape(c.get("rotulo") or "")}</h3>{pergunta}</div>
-<label class="resolvido"><input type="checkbox" data-marcar="{resolvido}">
-<span>Resolvido</span></label>
+{resolvido}
 </div>
 <p class="selos">{selos}</p>
 {nota_pendencia}
 <div class="cartao-corpo">
 <div class="bloco bloco-porque"><h4>Por que foi apontado</h4><ul>{porque}</ul></div>
-<div class="bloco bloco-como"><h4>Como corrigir</h4>{_como_corrigir(c, criterio)}</div>
+<div class="bloco bloco-como"><h4>Como corrigir</h4>{_como_corrigir(c, criterio, opcoes)}</div>
 </div>
 {codigo}
 <p class="cartao-rodape">{" ".join(filter(None, rodape))}</p>
 </li>"""
 
 
-def _filtros(problemas: list[dict]) -> str:
+def _filtros(problemas: list[dict], opcoes: Opcoes) -> str:
     def conta(chave: str, valor: str) -> int:
         return sum(1 for c in problemas if c.get(chave) == valor)
 
-    opcoes = [("tudo", "Todos", len(problemas))]
-    opcoes += [
+    escolhas = [("tudo", "Todos", len(problemas))]
+    escolhas += [
         (SITUACOES[s][0], SITUACOES[s][2], conta("situacao", s))
         for s in PROBLEMAS
         if conta("situacao", s)
@@ -400,7 +431,7 @@ def _filtros(problemas: list[dict]) -> str:
     botoes = "".join(
         f'<button type="button" data-ver="{v}" aria-pressed="{str(v == "tudo").lower()}">'
         f"{escape(t)} <b>{n}</b></button>"
-        for v, t, n in opcoes
+        for v, t, n in escolhas
     )
     classes = "".join(
         f'<option value="{k}">{escape(v)}</option>'
@@ -421,7 +452,8 @@ def _filtros(problemas: list[dict]) -> str:
  placeholder="Número, nome ou base legal" autocomplete="off"></label>
 {conhecidas}
 </div>
-<p class="progresso so-js" aria-live="polite" data-progresso></p>"""
+{'<p class="progresso so-js" aria-live="polite" data-progresso></p>'
+ if opcoes.marcacoes_locais else ""}"""
 
 
 def _sem_apontamento(criterios: list[dict], matriz: Matriz | None) -> str:
@@ -492,24 +524,19 @@ def aplicar_pendencias(dados: dict, pendencias: dict[str, Pendencia] | None) -> 
     return novo
 
 
-def plano_html(dados: dict, matriz: Matriz | None = None) -> str:
+def plano_corpo(dados: dict, matriz: Matriz | None = None, opcoes: Opcoes | None = None) -> str:
+    """Conteúdo do relatório, sem a moldura da página. Todo texto já sai escapado."""
+    opcoes = opcoes or Opcoes()
     criterios = [c for c in dados.get("criterios") or [] if c.get("situacao") in SITUACOES]
     por_numero = {c.numero: c for c in matriz.criterios} if matriz else {}
     fonte = matriz.fonte if matriz else ""
     conta = {s: sum(c["situacao"] == s for c in criterios) for s in SITUACOES}
-    titulo = f"Plano PETP: {dados.get('nome') or 'unidade'} | {NOME_PRODUTO}"
-    menu = [
-        (ARQUIVO, "Plano", True),
-        ("#t-mapa", "Mapa", False),
-        ("#t-corrigir", "O que corrigir", False),
-        ("#t-ok", "Sem apontamento", False),
-    ]
+    capa = _capa(dados, conta, fonte, opcoes) if opcoes.com_capa else ""
 
     if dados.get("erro"):
-        corpo = f"""{_capa(dados, conta, fonte)}
+        return f"""{capa}
 <div class="largura"><p class="alerta"><strong>Não foi possível verificar.</strong>
 {escape(dados["erro"])}</p></div>"""
-        return pagina(titulo, corpo, menu, [AVISO_PETP], "plano", ARQUIVO)
 
     problemas = sorted(
         (c for c in criterios if c["situacao"] in PROBLEMAS),
@@ -521,31 +548,46 @@ def plano_html(dados: dict, matriz: Matriz | None = None) -> str:
     )
     if problemas:
         cartoes = "".join(
-            _cartao(c, por_numero.get(c["numero"]), matriz, fonte) for c in problemas
+            _cartao(c, por_numero.get(c["numero"]), matriz, fonte, opcoes) for c in problemas
         )
-        lista = f"""{_filtros(problemas)}
+        lista = f"""{_filtros(problemas, opcoes)}
 <ol class="cartoes">{cartoes}</ol>
 <p class="vazio" hidden>Nenhum critério corresponde aos filtros.</p>"""
     else:
         lista = '<p class="tudo-certo">Nenhum apontamento. Confira o conteúdo no Invoker.</p>'
 
+    nota = (
+        " As caixas de marcar ficam salvas só neste navegador."
+        if opcoes.marcacoes_locais
+        else " Depois de corrigir, rode uma nova verificação para confirmar."
+    )
     chave = escape(f"{dados.get('portal') or dados.get('sitio')}|{dados.get('avaliado_em')}")
-    corpo = f"""{_capa(dados, conta, fonte)}
+    return f"""{capa}
 <div class="largura" data-plano="{chave}">
 {_sinais(dados, criterios)}
 {_mapa(criterios, matriz)}
 <section aria-labelledby="t-corrigir">
 <div class="titulo-secao">
 <h2 id="t-corrigir">O que corrigir <small>{len(problemas)}</small></h2>
-<p>Em ordem de prioridade: essenciais, depois obrigatórios, depois recomendados. As caixas de
-marcar ficam salvas só neste navegador.</p>
+<p>Em ordem de prioridade: essenciais, depois obrigatórios, depois recomendados.{nota}</p>
 </div>
 {lista}
 </section>
 {_sem_apontamento(criterios, matriz)}
 {_rodape_tecnico(dados)}
 </div>"""
-    return pagina(titulo, corpo, menu, [AVISO_PETP], "plano", ARQUIVO)
+
+
+def plano_html(dados: dict, matriz: Matriz | None = None) -> str:
+    """Página completa do relatório, para abrir como arquivo."""
+    titulo = f"Plano PETP: {dados.get('nome') or 'unidade'} | {NOME_PRODUTO}"
+    menu = [
+        (ARQUIVO, "Plano", True),
+        ("#t-mapa", "Mapa", False),
+        ("#t-corrigir", "O que corrigir", False),
+        ("#t-ok", "Sem apontamento", False),
+    ]
+    return pagina(titulo, plano_corpo(dados, matriz), menu, [AVISO_PETP], "plano", ARQUIVO)
 
 
 def gerar_plano(json_plano: Path | dict, matriz: Matriz | None, saida: Path,
