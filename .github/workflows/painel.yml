@@ -1,0 +1,56 @@
+name: Painel
+
+# Avalia os portais de alvos/painel.yaml e publica o site no GitHub Pages.
+# Antes da primeira execução: Settings > Pages > Source: GitHub Actions.
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # segundas, 06:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: painel
+  cancel-in-progress: false
+
+jobs:
+  avaliar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      total: ${{ steps.alvos.outputs.total }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - run: uv sync
+      - id: alvos
+        run: |
+          total=$(uv run python -c "from radar_transparencia.models import carregar_alvos; print(len(carregar_alvos('alvos/painel.yaml')))")
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          if [ "$total" = "0" ]; then echo "::notice::Nenhum órgão em alvos/painel.yaml. Nada a publicar."; fi
+      - if: steps.alvos.outputs.total != '0'
+        run: uv run radar-transparencia lote alvos/painel.yaml --saida resultados/
+      - if: steps.alvos.outputs.total != '0'
+        run: uv run radar-transparencia painel resultados/relatorio.json --saida site/
+      - if: steps.alvos.outputs.total != '0'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publicar:
+    needs: avaliar
+    if: needs.avaliar.outputs.total != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

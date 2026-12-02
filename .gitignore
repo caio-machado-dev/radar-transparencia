@@ -7,4 +7,5 @@ dist/
 build/
 *.egg-info/
 resultados/
+site/
 .DS_Store

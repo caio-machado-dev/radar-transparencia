@@ -1,0 +1,15 @@
+# Órgãos publicados no painel (usado por .github/workflows/painel.yml).
+#
+# Está vazio de propósito: publicar o resultado de um órgão é uma decisão sua. A precisão
+# da ferramenta ainda não foi medida, então confira os indícios antes de divulgar.
+#
+# Para incluir, troque "alvos: []" por "alvos:" e descomente ou acrescente entradas.
+# Campos: id, name, url, sphere (opcional), uf (opcional).
+#
+#   - id: governo-se
+#     name: Governo de Sergipe
+#     url: https://www.transparencia.se.gov.br
+#     sphere: estadual
+#     uf: SE
+
+alvos: []

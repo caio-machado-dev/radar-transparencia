@@ -9,8 +9,10 @@
 - [x] Avaliação em lote a partir de um YAML de órgãos
 
 ## Próximos passos (boas primeiras issues)
-- [ ] Respeitar o `robots.txt` de cada portal
-- [ ] Conjunto de critérios do PETP Sergipe (a partir da cartilha pública do TCE-SE)
+- [x] Respeitar o `robots.txt` de cada portal
+- [x] Matriz do PETP Sergipe 2026 (cartilha pública do TCE-SE e documentação do Serigy) e comando `petp` com plano de adequação
+- [ ] PETP: registrar pendências conhecidas (ex.: "em andamento até março") para o plano separá-las das novas
+- [ ] PETP: ler o detalhamento que abre com clique (`serigyLoadSection`) para fechar os itens "conferir"
 - [ ] Opção `--verbose` mostrando cada página visitada
 - [ ] Mais fixtures de portais reais para testes
 
@@ -18,5 +20,6 @@
 - [ ] Renderização de páginas com JavaScript (Playwright, como dependência opcional)
 - [ ] Verificar itens de qualidade: série histórica, filtros e exportação em formatos abertos
 - [ ] Guardar avaliações e comparar a evolução de cada órgão no tempo
-- [ ] Painel web simples com o ranking dos órgãos avaliados
+- [x] Painel web estático, sem ranking, com matriz de órgãos por item
+- [ ] Medir precisão e recall com portais conferidos à mão
 - [ ] Publicação no PyPI

@@ -1,0 +1,1956 @@
+# Matriz do Programa Estadual de Transparência Pública (PETP), ciclo 2026, TCE-SE.
+#
+# Fontes públicas:
+#   - Cartilha PETP Ciclo 2026 do TCE-SE (critérios, classificação, fundamentação, página)
+#   - Documentação técnica do robô Serigy (marcações esperadas em cada seção do portal)
+# Os textos de "orientacao" são resumos próprios; em caso de dúvida vale a cartilha.
+# Este arquivo não reproduz o índice oficial: o Radar só aponta indícios para conferir.
+#
+# Campos de cada critério:
+#   numero, dimensao, rotulo, pergunta, classificacao (essencial | obrigatoria | recomendada)
+#   fundamentacao     base legal como citada na cartilha
+#   pagina            página da cartilha onde o critério é explicado
+#   itens_verificacao disponibilidade, atualidade, série histórica, gravação de relatórios, filtro
+#   atualidade_dias   prazo máximo da informação mais recente, quando a cartilha dá um número
+#   filtro_minimo     parâmetros mínimos do filtro exigidos pela cartilha
+#   matriz            2 quando o critério só vale para a Matriz 2
+#   marcacoes         itens serigyItem esperados; caminho relativo ao portal da transparência
+#                     ("" é a página inicial do portal, "@sitio" o site institucional,
+#                     "*" site e portal); grupo marca alternativas (basta um grupo completo)
+
+versao: '2026'
+nome: PETP 2026, TCE-SE (Matriz 2)
+fonte: https://www.tce.se.gov.br/Documentos%20Compartilhados/Servicos/Cartilha_PETP_2026_Sergipe.pdf
+documentacao: https://serigy.tce.se.gov.br/petp/comum/informacoes.html
+dimensoes:
+- numero: 1
+  nome: Informações prioritárias
+  schema: https://serigy.tce.se.gov.br/comum/informacoes.html
+- numero: 2
+  nome: Informações institucionais
+  schema: https://serigy.tce.se.gov.br/comum/institucional.html
+- numero: 3
+  nome: Receita
+  schema: https://serigy.tce.se.gov.br/comum/receitas.html
+- numero: 4
+  nome: Despesa
+  schema: https://serigy.tce.se.gov.br/comum/despesas.html
+- numero: 5
+  nome: Convênios e transferências
+  schema: https://serigy.tce.se.gov.br/comum/convenios-transferencias.html
+- numero: 6
+  nome: Recursos humanos
+  schema: https://serigy.tce.se.gov.br/comum/recursos-humanos.html
+- numero: 7
+  nome: Diárias
+  schema: https://serigy.tce.se.gov.br/comum/diarias.html
+- numero: 8
+  nome: Licitações
+  schema: https://serigy.tce.se.gov.br/comum/licitacoes.html
+- numero: 9
+  nome: Contratos
+  schema: https://serigy.tce.se.gov.br/comum/contratos.html
+- numero: 10
+  nome: Planejamento e prestação de contas
+  schema: https://serigy.tce.se.gov.br/comum/planejamento-prestacao-contas.html
+- numero: 11
+  nome: Serviço de Informação ao Cidadão (SIC)
+  schema: https://serigy.tce.se.gov.br/comum/sic.html
+- numero: 12
+  nome: Acessibilidade
+  schema: https://serigy.tce.se.gov.br/comum/acessibilidade.html
+- numero: 13
+  nome: Ouvidorias
+  schema: https://serigy.tce.se.gov.br/comum/ouvidoria.html
+- numero: 14
+  nome: LGPD e governo digital
+  schema: https://serigy.tce.se.gov.br/comum/lgpd-governo-digital.html
+criterios:
+- numero: '1.1'
+  dimensao: 1
+  rotulo: Sítio oficial próprio
+  pergunta: Possui sítio oficial próprio na internet?
+  classificacao: essencial
+  fundamentacao: Art. 48, §1º, II, da LC nº 101/2000 e arts. 3º, III, 6º, I, e 8º, §2º, da Lei nº 12.527/2011,
+    LAI.
+  pagina: 23
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Manter site institucional próprio, não compartilhado com outra unidade. Sem ele, nenhum
+    outro critério é avaliado e o índice fica em 0%.
+  marcacoes:
+  - caminho: ''
+    item: sitioOficial
+    descricao: Sítio Oficial
+- numero: '1.2'
+  dimensao: 1
+  rotulo: Portal da transparência
+  pergunta: Possui portal da transparência próprio ou compartilhado na internet?
+  classificacao: essencial
+  fundamentacao: Art. 48, §1º, II, da LC nº 101/2000 e arts. 3º, III, 6º, I, e 8º, §2º, da Lei nº 12.527/2011,
+    LAI.
+  pagina: 23
+  itens_verificacao:
+  - disponibilidade
+  orientacao: O site precisa levar a uma seção de transparência (própria ou compartilhada) com o conteúdo
+    de transparência ativa e passiva.
+  marcacoes:
+  - caminho: ''
+    item: sitioOficial
+    descricao: Sítio Oficial
+- numero: '1.3'
+  dimensao: 1
+  rotulo: Acesso ao portal na capa
+  pergunta: O acesso ao portal transparência está visível na capa do site?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, caput, da Lei nº 12.527/2011, LAI.
+  pagina: 24
+  itens_verificacao:
+  - disponibilidade
+  orientacao: O link para a transparência deve ficar visível na página inicial do site, a um clique.
+  marcacoes:
+  - caminho: '@sitio'
+    item: acessoPortal
+    descricao: Acesso ao Portal
+- numero: '1.4'
+  dimensao: 1
+  rotulo: Busca no site e no portal
+  pergunta: O site e o portal de transparência contêm ferramenta de pesquisa de conteúdo que permita o
+    acesso à informação?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 3º, I, da Lei nº 12.527/2011, LAI.
+  pagina: 24
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Site e portal precisam de busca geral visível, com resultados internos relevantes e sem
+    depender de acento, maiúscula ou plural. Busca em só um dos dois não atende.
+  marcacoes:
+  - caminho: '*'
+    item: pesquisaConteudo
+    descricao: Pesquisa de Conteúdo
+- numero: '2.1'
+  dimensao: 2
+  rotulo: Estrutura organizacional
+  pergunta: Divulga a sua estrutura organizacional e a norma que a institui/altera?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 3º, I, da Lei nº 12.527/2011, LAI.
+  pagina: 26
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Publicar a norma atualizada que cria ou altera a estrutura, o organograma (texto ou gráfico
+    com a hierarquia) e a data de atualização.
+  marcacoes:
+  - caminho: Institucional/Informacoes
+    item: estruturaOrganizacional
+    descricao: Estrutura Organizacional
+  - caminho: Institucional/Informacoes
+    item: normaEstruturaOrganizacional
+    descricao: Norma que instui/altera a estrutura organizacional
+- numero: '2.2'
+  dimensao: 2
+  rotulo: Competências
+  pergunta: Divulga competências e/ou atribuições?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 1º, I, da Lei nº 12.527/2011, LAI e art. 6º, VI, b, da Lei 13.460/2017.
+  pagina: 26
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Descrever as competências ou atribuições, mesmo de forma resumida, de preferência junto
+    da estrutura organizacional, e não só na área de legislação.
+  marcacoes:
+  - caminho: Institucional/Informacoes
+    item: competencias
+    descricao: Competências
+- numero: '2.3'
+  dimensao: 2
+  rotulo: Responsáveis e currículo
+  pergunta: Identifica o nome dos responsáveis pela gestão da Unidade, com currículo resumido?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 3º, I, da Lei nº 12.527/2011, LAI.
+  pagina: 27
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Informar o nome dos responsáveis por cada unidade do organograma. Na Matriz 2, também o
+    currículo resumido do dirigente.
+  marcacoes:
+  - caminho: Institucional/Informacoes
+    item: responsavel
+    descricao: Nome do atual responsável pela gestão da Unidade
+  - caminho: Institucional/Informacoes
+    item: curriculoResumido
+    descricao: Currículo resumido do atual responsável pela gestão da Unidade
+    matriz: 2
+- numero: '2.4'
+  dimensao: 2
+  rotulo: Endereços, telefones e e-mails
+  pergunta: Divulga os endereços e telefones atuais da Unidade e e-mails institucionais?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 1º, I, da Lei nº 12.527/2011, LAI e art. 6º, VI, b, da Lei 13.460/2017.
+  pagina: 27
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Informar endereços, telefones e e-mails institucionais atuais, no portal ou no rodapé do
+    site.
+  marcacoes:
+  - caminho: Institucional/Informacoes
+    item: enderecos
+    descricao: Endereços atuais da Unidade
+  - caminho: Institucional/Informacoes
+    item: telefones
+    descricao: Telefones atuais da Unidade
+  - caminho: Institucional/Informacoes
+    item: emails
+    descricao: E-mails institucionais
+- numero: '2.5'
+  dimensao: 2
+  rotulo: Horário de atendimento
+  pergunta: Divulga o horário de atendimento?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 1º, I, da Lei nº 12.527/2011, LAI e art. 6º, VI, b, da Lei 13.460/2017.
+  pagina: 28
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Informar o horário de atendimento, no portal ou no site.
+  marcacoes:
+  - caminho: Institucional/Informacoes
+    item: horariosAtendimento
+    descricao: Horários de atendimento
+- numero: '2.6'
+  dimensao: 2
+  rotulo: Atos normativos próprios
+  pergunta: Divulga os atos normativos próprios?
+  classificacao: obrigatoria
+  fundamentacao: Art. 37 da CF (princípio da publicidade) e arts. 3º, II; 6°, inciso I; 7º, incisos II,
+    V e VI e 8º da Lei nº 12.527/2011, LAI.
+  pagina: 28
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Publicar portarias, resoluções, instruções e demais atos expedidos pela unidade, com histórico
+    de 3 anos e filtro próprio.
+  atualidade_dias: 30
+  filtro_minimo: tipo de ato, ano e palavra-chave
+  marcacoes:
+  - caminho: Institucional/AtosNormativos
+    item: atoNormativo
+    descricao: Ato(s) normativo(s)
+  - caminho: Institucional/AtosNormativos
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: Institucional/AtosNormativos
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Institucional/AtosNormativos
+    item: historicoExercicio
+    descricao: Existência de histórico (dos últimos 3 anos) das informações
+- numero: '2.7'
+  dimensao: 2
+  rotulo: Perguntas frequentes
+  pergunta: Divulga as perguntas e respostas mais frequentes relacionadas às atividades desenvolvidas
+    pela Unidade?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 1º, I, da Lei nº 12.527/2011, LAI.
+  pagina: 29
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Manter seção de perguntas frequentes sobre as atividades e os serviços da unidade. FAQ vazio
+    ou só com perguntas genéricas sobre o portal não atende.
+  marcacoes:
+  - caminho: Institucional/Informacoes
+    item: perguntasRespostasFrequentes
+    descricao: Perguntas e respostas mais frequentes relacionadas às atividades desenvolvidas pela Unidade
+- numero: '2.8'
+  dimensao: 2
+  rotulo: Redes sociais
+  pergunta: Participa em redes sociais e apresenta, no seu sítio institucional, link de acesso ao seu
+    perfil?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 3º, III, 6º, I, e 8º, §2º, da Lei nº 12.527/2011, LAI.
+  pagina: 30
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Colocar na página principal do site os links para os perfis da unidade nas redes sociais.
+  marcacoes:
+  - caminho: Institucional/Informacoes
+    item: redeSocial
+    descricao: Link de acesso ao perfil, em rede social, da Unidade
+- numero: '2.9'
+  dimensao: 2
+  rotulo: Legislação interna
+  pergunta: 'Publica, de forma clara e nominal, a legislação interna como: Lei de Criação/Autorização,
+    Estatuto/Regimento, Lei de Estrutura Administrativa, Carta Anual (inc. I,II, III, IV, VII e VIII art.
+    8º da Lei 13.303/2016 para empresas públicas e sociedades de economia mista)?'
+  classificacao: recomendada
+  fundamentacao: Art. 8º, § 1º, I, da Lei nº 12.527/2011, LAI e art. 6º, VI, b, da Lei 13.460/2017.
+  pagina: 31
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Publicar, com tipo, número e ano, as normas que instituem e organizam a unidade (lei de
+    criação ou de estrutura, regimento, estatuto). Documento inexistente para a categoria deve aparecer
+    como "não se aplica", com o fundamento.
+  matriz: 2
+  marcacoes:
+  - caminho: Institucional/LegislacaoInterna
+    item: legislacao
+    descricao: Legislação interna (Lei de Criação/Autorização, Estatuto/Regimento, Lei de Estrutura, ...)
+- numero: '3.1'
+  dimensao: 3
+  rotulo: Receita prevista e realizada
+  pergunta: Divulga as receitas da Unidade, evidenciando sua previsão e realização?
+  classificacao: essencial
+  fundamentacao: Arts. 48, §1º, II e 48-A, inciso II, da LC nº 101/2000 e art. 8º, II, do Decreto nº 10.540/20.
+  pagina: 32
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Mostrar na mesma página ou arquivo a receita (ou o repasse e duodécimo) prevista e a realizada.
+    Publicar só o RGF ou a LOA não basta.
+  atualidade_dias: 30
+  filtro_minimo: período (mês e ano)
+  marcacoes:
+  - caminho: Receitas/PrevistaArrecada
+    item: valorPrevistoReceita
+    descricao: Valor previsto da receita
+  - caminho: Receitas/PrevistaArrecada
+    item: valorArrecadadoReceita
+    descricao: Valor arrecadado da receita
+  - caminho: Receitas/PrevistaArrecada
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Receitas/PrevistaArrecada
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados da receita
+  - caminho: Receitas/PrevistaArrecada
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios da receita
+  - caminho: Receitas/PrevistaArrecada
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios da
+      receita
+- numero: '4.1'
+  dimensao: 4
+  rotulo: Empenhado, liquidado e pago
+  pergunta: Divulga o total das despesas empenhadas, liquidadas e pagas?
+  classificacao: essencial
+  fundamentacao: Arts. 7º, VI e 8º, §1º, inciso III, da Lei nº 12.527/2011, LAI; arts. 48, §1º, inciso
+    II e 48-A, inciso I, da LC nº 101/2000; art. 8º, inciso I, do Decreto nº 10.540/20.
+  pagina: 36
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Mostrar o total empenhado, liquidado e pago no período, na mesma página ou arquivo.
+  atualidade_dias: 30
+  filtro_minimo: exercício (ano), mês ou período
+  marcacoes:
+  - caminho: Despesas
+    item: valorEmpenhado
+    descricao: Total da despesa empenhada
+  - caminho: Despesas
+    item: valorLiquidado
+    descricao: Total da despesa liquidada
+  - caminho: Despesas
+    item: valorPago
+    descricao: Total da despesa paga
+  - caminho: Despesas
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Despesas
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados da despesa
+  - caminho: Despesas
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios da despesa
+  - caminho: Despesas
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios da
+      despesa
+- numero: '4.2'
+  dimensao: 4
+  rotulo: Classificação orçamentária
+  pergunta: Divulga as despesas por classificação orçamentária?
+  classificacao: essencial
+  fundamentacao: Arts. 7º, VI e 8º, §1º, inciso III, da Lei nº 12.527/2011, LAI; arts. 48, §1º, inciso
+    II e 48-A, inciso I, da LC nº 101/2000; art. 8º, inciso I, do Decreto nº 10.540/20.
+  pagina: 38
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Discriminar unidade orçamentária, função, subfunção, natureza da despesa (categoria, grupo,
+    elemento) e fonte de recursos, com código e descrição por extenso.
+  atualidade_dias: 30
+  filtro_minimo: exercício (ano), mês ou período e elemento de despesa
+  marcacoes:
+  - caminho: Despesas
+    item: unidadeDespesa
+    descricao: Unidade orçamentária da Classificação orçamentária
+  - caminho: Despesas
+    item: funcaoDespesa
+    descricao: Função da Classificação orçamentária
+  - caminho: Despesas
+    item: subFuncaoDespesa
+    descricao: Subfunção da Classificação orçamentária
+  - caminho: Despesas
+    item: categoriaDespesa
+    descricao: Categoria econômica  da Classificação orçamentária
+  - caminho: Despesas
+    item: grupoDespesa
+    descricao: Grupo da Classificação orçamentária
+  - caminho: Despesas
+    item: elementoDespesa
+    descricao: Elemento de despesa da Classificação orçamentária
+  - caminho: Despesas
+    item: fonteRecursosDespesa
+    descricao: Fonte dos recursos da Classificação orçamentária
+  - caminho: Despesas
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Despesas
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados da despesa
+  - caminho: Despesas
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios da despesa
+  - caminho: Despesas
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios da
+      despesa
+- numero: '4.3'
+  dimensao: 4
+  rotulo: Detalhe dos empenhos
+  pergunta: Possibilita a consulta de empenhos com os detalhes do beneficiário do pagamento ou credor,
+    o valor, o bem fornecido ou serviço prestado e a identificação do procedimento licitatório originário
+    da despesa?
+  classificacao: essencial
+  fundamentacao: Arts. 7º, VI e 8º, §1º, inciso III, da Lei nº 12.527/2011, LAI; arts. 48, §1º, inciso
+    II e 48-A, inciso I, da LC nº 101/2000, art. 8º, I, "h", do Decreto nº 10.540/2020.
+  pagina: 40
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Listar os empenhos e permitir abrir cada um com credor, objeto, valor e a licitação (modalidade
+    e número) ou a dispensa que originou a despesa.
+  atualidade_dias: 30
+  filtro_minimo: número do empenho, nome e CPF ou CNPJ do credor, mês e exercício
+  marcacoes:
+  - caminho: Despesas
+    item: credorEmpenho
+    descricao: Pessoa física ou jurídica beneficiária dos pagamentos ou credor
+  - caminho: Despesas
+    item: objetoEmpenho
+    descricao: Bem fornecido ou serviço prestado
+  - caminho: Despesas
+    item: modalidadeEmpenho
+    descricao: Modalidade
+  - caminho: Despesas
+    item: numeroProcedimento
+    descricao: Número do procedimento licitatório (ou dispensa e inexigibilidade, ou a fundamentação no
+      caso de despesas de pequena monta)
+  - caminho: Despesas
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Despesas
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados da despesa
+  - caminho: Despesas
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios da despesa
+  - caminho: Despesas
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios da
+      despesa
+  - caminho: Despesas
+    item: valorEmpenhoIndividual
+    descricao: Valor de cada empenho
+- numero: '5.1'
+  dimensao: 5
+  rotulo: Transferências recebidas
+  pergunta: Divulga as transferências recebidas a partir da celebração de convênios/acordos com indicação,
+    no mínimo, do número/ano do convênio/termo ou ajuste, do valor total previsto dos recursos envolvidos,
+    do valor recebido, do objeto, da vigência, da origem (órgão repassador/concedente) e o inteiro teor
+    do instrumento de convênio/transferência?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, § 1º, inciso II, da Lei nº 12.527/2011, LAI.
+  pagina: 42
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: 'Para cada convênio recebido: concedente, número e ano, objeto, valor total, valor já recebido,
+    vigência e íntegra do instrumento. Se não houve, declarar o período sem ocorrência.'
+  atualidade_dias: 30
+  filtro_minimo: exercício (ano)
+  marcacoes:
+  - caminho: Convenios/Recebidas
+    item: identificaTransferencia
+    descricao: Número/ano do convênio/termo ou ajuste (ou instrumento equivalente)
+  - caminho: Convenios/Recebidas
+    item: orgaoRepassador
+    descricao: Unidade repassadora dos recursos
+  - caminho: Convenios/Recebidas
+    item: vigenciaConvenio
+    descricao: Vigência do convênio
+  - caminho: Convenios/Recebidas
+    item: objetoConvenio
+    descricao: Objeto do convênio
+  - caminho: Convenios/Recebidas
+    item: valorTotalPrevisto
+    descricao: Valor total do convênio
+  - caminho: Convenios/Recebidas
+    item: valorRepassado
+    descricao: Valores já repassados
+  - caminho: Convenios/Recebidas
+    item: anexoConvenio
+    descricao: Inteiro teor do instrumento de convênio/transferência
+  - caminho: Convenios/Recebidas
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Convenios/Recebidas
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: Convenios/Recebidas
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos convênios
+  - caminho: Convenios/Recebidas
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      convênios
+- numero: '5.2'
+  dimensao: 5
+  rotulo: Transferências realizadas
+  pergunta: Divulga as transferências realizadas a partir da celebração de convênios/acordos/ajustes,
+    com indicação, no mínimo, do número/ano do convênio/termo ou ajuste, do beneficiário, do objeto, da
+    vigência, do valor total previsto para repasse, do valor concedido e inteiro teor do instrumento de
+    convênio/termo ou ajuste?
+  classificacao: obrigatoria
+  fundamentacao: 'Art. 8º, § 1º, inciso II, da Lei nº 12.527/2011 (LAI) e art. 8º, inciso I, "f", do Decreto
+    nº 10.540/2020. Para as Estatais: art. 8º da Lei nº 13.303/2016 e, por analogia, como referência metodológica
+    nacional do PNTP (Atricon): art. 7º, § 3º, inciso III, do Decreto federal nº 7.724/2012 e arts. 13
+    e 22 da Portaria Interministerial CGU/MPOG nº 140/2006.'
+  pagina: 44
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: 'Para cada repasse voluntário feito: beneficiário, número e ano, objeto, valor total, valor
+    repassado, vigência e íntegra. Separado das transferências recebidas.'
+  atualidade_dias: 30
+  filtro_minimo: exercício (ano)
+  marcacoes:
+  - caminho: Convenios/Realizadas
+    item: identificaTransferencia
+    descricao: Número/ano do convênio/termo ou ajuste (ou instrumento equivalente)
+  - caminho: Convenios/Realizadas
+    item: orgaoBeneficiario
+    descricao: Nome do beneficiário do objeto
+  - caminho: Convenios/Realizadas
+    item: vigenciaConvenio
+    descricao: Vigência do convênio
+  - caminho: Convenios/Realizadas
+    item: objetoConvenio
+    descricao: Objeto do convênio/repasse
+  - caminho: Convenios/Realizadas
+    item: valorTotalRepasse
+    descricao: Valor total previsto para repasse
+  - caminho: Convenios/Realizadas
+    item: valorRepassado
+    descricao: Valores já repassados
+  - caminho: Convenios/Realizadas
+    item: anexoConvenio
+    descricao: Inteiro teor do instrumento de convênio/transferência
+  - caminho: Convenios/Realizadas
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Convenios/Realizadas
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: Convenios/Realizadas
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos convênios
+  - caminho: Convenios/Realizadas
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      convênios
+- numero: '5.3'
+  dimensao: 5
+  rotulo: Acordos sem repasse
+  pergunta: Divulga os acordos firmados que não envolvam transferência de recursos financeiros, identificando
+    as partes, o número/ano do convênio/termo ou ajuste, o objeto, a vigência, as obrigações ajustadas
+    e o inteiro teor do instrumento de convênio/termo ou ajuste?
+  classificacao: obrigatoria
+  fundamentacao: Art. 37, "caput" da CF e Art. 8º, § 1º, V, da Lei nº 12.527/2011, LAI.
+  pagina: 46
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: 'Para cada acordo sem transferência de recursos: partes, número e ano, objeto, vigência,
+    obrigações e íntegra do instrumento.'
+  atualidade_dias: 30
+  filtro_minimo: exercício (ano)
+  marcacoes:
+  - caminho: Convenios/SemTransferencia
+    item: identificaAcordo
+    descricao: Número/ano do acordo
+  - caminho: Convenios/SemTransferencia
+    item: participante
+    descricao: Unidades que estão participando do acordo
+  - caminho: Convenios/SemTransferencia
+    item: vigenciaConvenio
+    descricao: Vigência do convênio
+  - caminho: Convenios/SemTransferencia
+    item: objetoConvenio
+    descricao: Objeto do convênio/repasse
+  - caminho: Convenios/SemTransferencia
+    item: obrigacoes
+    descricao: Obrigações ajustadas
+  - caminho: Convenios/SemTransferencia
+    item: anexoConvenio
+    descricao: Inteiro teor do instrumento de convênio/transferência
+  - caminho: Convenios/SemTransferencia
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Convenios/SemTransferencia
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: Convenios/SemTransferencia
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos convênios
+  - caminho: Convenios/SemTransferencia
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      convênios
+- numero: '6.1'
+  dimensao: 6
+  rotulo: Relação de servidores
+  pergunta: Divulga a relação nominal dos servidores/autoridades/membros, seus cargos/funções, as respectivas
+    lotações, as suas datas de admissão/exoneração/inativação e a carga horária do cargo/função ocupada/desempenhada?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 37, "caput" (princípios da publicidade e moralidade) e 39, § 6º, da CF; arts. 3º,
+    incisos I, II, III, IV e V, e 8º da Lei nº 12.527/2011, LAI.
+  pagina: 48
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Tabela, de preferência em HTML, com nome, cargo ou função, lotação, admissão, exoneração
+    ou inativação e carga horária.
+  atualidade_dias: 30
+  filtro_minimo: nome e cargo ou função
+  marcacoes:
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: nomeServidor
+    descricao: Nome completo dos servidores/autoridades/membros
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: cargoServidor
+    descricao: Cargo e/ou função ocupada/desempenhada
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: lotacaoServidor
+    descricao: Lotação (local de trabalho)
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: admissaoServidor
+    descricao: Data de admissão do servidor
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: exoneracaoServidor
+    descricao: Data de exoneração ou inativação (quando aplicável)
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: cargaHoraria
+    descricao: Carga horária prevista para o cargo e/ou função correspondente
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: historicoExercicio
+    descricao: Histórico, dos últimos 3 anos, de informações
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+- numero: '6.2'
+  dimensao: 6
+  rotulo: Remuneração nominal
+  pergunta: Divulga a remuneração nominal de cada servidor/autoridade/Membro?
+  classificacao: obrigatoria
+  fundamentacao: 'Arts. 37, "caput" (princípios da publicidade e moralidade), e 39, § 6º, da CF; arts.
+    3º, incisos I a V, e 8º da Lei nº 12.527/2011 (LAI); Recurso Extraordinário com Agravo nº 652.777
+    (STF, Tema 483). Para as Estatais: arts. 3º, incisos I a V, e 8º da Lei nº 12.527/2011 (LAI) e, por
+    analogia, como referência metodológica nacional do PNTP (Atricon): art. 7º, inciso VI, do Decreto
+    federal nº 7.724/2012.'
+  pagina: 50
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Relação aberta com nome, cargo e remuneração de cada servidor. Consulta que exige saber
+    CPF ou nome antes não atende.
+  atualidade_dias: 30
+  filtro_minimo: nome, mês e ano
+  marcacoes:
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: nomeServidor
+    descricao: Nome completo dos servidores/autoridades/membros
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: cargoServidor
+    descricao: Cargo e/ou função ocupada/desempenhada
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: salarioServidor
+    descricao: Salário
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: historicoExercicio
+    descricao: Histórico, dos últimos 3 anos, de informações
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: RecursosHumanos/FolhaPagamento
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+- numero: '6.3'
+  dimensao: 6
+  rotulo: Padrão remuneratório
+  pergunta: Divulga a tabela com o padrão remuneratório dos cargos e funções?
+  classificacao: obrigatoria
+  fundamentacao: 'Arts. 37, "caput" (princípios da publicidade e moralidade), e 39, § 6º, da CF; arts.
+    3º, incisos I a V, e 8º da Lei nº 12.527/2011 (LAI). Para as Estatais: arts. 3º, incisos I a V, e
+    8º da Lei nº 12.527/2011 (LAI) e, por analogia, como referência metodológica nacional do PNTP (Atricon):
+    art. 7º, inciso VI, do Decreto federal nº 7.724/2012.'
+  pagina: 51
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  orientacao: Tabela com as faixas salariais de cada cargo e função. Se não mudou há mais de um ano, informar
+    que é a tabela vigente.
+  atualidade_dias: 365
+  atualidade: Tabela sem mudança há mais de um ano precisa dizer que é a vigente.
+  marcacoes:
+  - caminho: RecursosHumanos/PadraoRemuneratorio
+    item: cargo
+    descricao: Cargos e/ou funções
+  - caminho: RecursosHumanos/PadraoRemuneratorio
+    item: salario
+    descricao: Valores de remuneração ou salário correspondentes
+  - caminho: RecursosHumanos/PadraoRemuneratorio
+    item: descricao
+    descricao: Níveis, classes e/ou padrões salariais
+  - caminho: RecursosHumanos/PadraoRemuneratorio
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+- numero: '6.4'
+  dimensao: 6
+  rotulo: Estagiários
+  pergunta: Divulga a lista de seus estagiários, contendo o nome dos estudantes; a data de contratação
+    e a data de término do respectivo contrato?
+  classificacao: recomendada
+  fundamentacao: Arts. 37, "caput" (princípios da publicidade e moralidade) e 39, § 6º, da CF; arts. 3º,
+    incisos I, II, III, IV e V, e 8º da Lei nº 12.527/2011, LAI.
+  pagina: 53
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Lista de estagiários com nome e datas de início e de fim do contrato. Sem estagiários, declarar
+    os exercícios sem contratação.
+  atualidade_dias: 180
+  marcacoes:
+  - caminho: RecursosHumanos/Estagiarios
+    item: nomeEstagiario
+    descricao: Nome completo dos estudantes que mantêm contrato de estágio com a Unidade
+  - caminho: RecursosHumanos/Estagiarios
+    item: admissaoEstagiario
+    descricao: Data de contratação do estagiário
+  - caminho: RecursosHumanos/Estagiarios
+    item: terminoEstagiario
+    descricao: Data do término do contrato do estagiário
+  - caminho: RecursosHumanos/Estagiarios
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: RecursosHumanos/Estagiarios
+    item: historicoExercicio
+    descricao: Histórico, dos últimos 3 anos, de informações
+  - caminho: RecursosHumanos/Estagiarios
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: RecursosHumanos/Estagiarios
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+- numero: '6.5'
+  dimensao: 6
+  rotulo: Terceirizados
+  pergunta: 'Publica lista dos terceirizados que prestam serviços para a Unidade/entidades, contendo,
+    em relação a cada um deles: nome completo, função ou atividade exercida e nome da empresa empregadora?'
+  classificacao: recomendada
+  fundamentacao: Art. 3º, I-III, combinado com art. 6º, I, combinado com art. 7º, II e VI, combinado com
+    art. 8º, caput e § 1º, III e § 2º da Lei 12.527/2011, LAI.
+  pagina: 55
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Lista dos terceirizados com nome, função e empresa empregadora (pode ser arquivo). Sem terceirizados,
+    declarar.
+  atualidade_dias: 180
+  marcacoes:
+  - caminho: RecursosHumanos/Terceirizados
+    item: nomeTerceirizado
+    descricao: Nome completo do trabalhador de empresa terceirizada que presta serviço para a Unidade
+  - caminho: RecursosHumanos/Terceirizados
+    item: funcaoTerceirizado
+    descricao: Função e/ou atividade exercida pelo terceirizado
+  - caminho: RecursosHumanos/Terceirizados
+    item: empresaTerceirizado
+    descricao: Nome/razão social da empresa empregadora
+  - caminho: RecursosHumanos/Terceirizados
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: RecursosHumanos/Terceirizados
+    item: historicoExercicio
+    descricao: Histórico, dos últimos 3 anos, de informações
+  - caminho: RecursosHumanos/Terceirizados
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: RecursosHumanos/Terceirizados
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+- numero: '6.6'
+  dimensao: 6
+  rotulo: Editais de concursos
+  pergunta: Divulga a íntegra dos editais de concursos e seleções públicas realizados pela Unidade para
+    provimento de cargos e empregos públicos?
+  classificacao: obrigatoria
+  fundamentacao: Art. 3º, I-III, combinado com art. 6º, I, combinado com art. 7º, II e VI, combinado com
+    art. 8º, caput e § 1º, IV (por analogia) e § 2º da Lei 12.527/2011, LAI.
+  pagina: 56
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Íntegra dos editais de concursos e seleções públicas. Sem concurso no período, declarar.
+  atualidade_dias: 365
+  marcacoes:
+  - caminho: RecursosHumanos/Concurso
+    item: editalConcurso
+    descricao: Edital do concurso/processo seletivo
+  - caminho: RecursosHumanos/Concurso
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: RecursosHumanos/Concurso
+    item: historicoExercicio
+    descricao: Histórico, dos últimos 3 anos, de informações
+  - caminho: RecursosHumanos/Concurso
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+- numero: '6.7'
+  dimensao: 6
+  rotulo: Aprovados e nomeados
+  pergunta: Divulga informações sobre os demais atos dos concursos públicos e processos seletivos da Unidade,
+    contendo no mínimo a lista de aprovados com as classificações e as nomeações?
+  classificacao: obrigatoria
+  fundamentacao: Art. 3º, I-III, combinado com art. 6º, I, combinado com art. 7º, II e VI, combinado com
+    art. 8º, caput e § 1º, IV (por analogia) e § 2º da Lei 12.527/2011, LAI.
+  pagina: 58
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - filtro de pesquisa
+  orientacao: Lista de aprovados com a classificação e as nomeações. Pode ficar no site da banca, desde
+    que haja link direto no portal.
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: RecursosHumanos/Concurso
+    item: aprovadosConcurso
+    descricao: Lista ranqueada dos aprovados
+  - caminho: RecursosHumanos/Concurso
+    item: nomeadosConcurso
+    descricao: Lista das pessoas nomeadas
+  - caminho: RecursosHumanos/Concurso
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: RecursosHumanos/Concurso
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+- numero: '7.1'
+  dimensao: 7
+  rotulo: Diárias pagas
+  pergunta: Divulga o nome e o cargo/função do beneficiário, além do valor total recebido, número de diárias
+    usufruídas por afastamento, período de afastamento, motivo do afastamento e local de destino?
+  classificacao: obrigatoria
+  fundamentacao: 'Art. 48-A, I, da LC nº 101/2000; arts. 3º, incisos I, II, III, IV e V, 7º, incisos VI,
+    e 8º da Lei nº 12.527/2011, LAI, art. 37, "caput", da CF (princípio da publicidade) e art. 8º, inciso
+    I, "e" do Decreto nº 10.540/20; Para as Estatais: art. 8º da Lei nº 13.303/2016 e, por analogia, como
+    referência metodológica nacional do PNTP (Atricon): art. 7º, § 3º, inciso VI, do Decreto federal nº
+    7.724/2012 e arts. 15 e 22 da Portaria Interministerial CGU/MPOG nº 140/2006.'
+  pagina: 61
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Nome, cargo, número de diárias, valor total, período, motivo e cidade de destino, em seção
+    própria (não só no detalhe da despesa).
+  atualidade_dias: 30
+  filtro_minimo: nome, mês e ano
+  marcacoes:
+  - caminho: Diarias/Relacao
+    item: nomeBeneficiario
+    descricao: Nome do beneficiário
+  - caminho: Diarias/Relacao
+    item: cargoBeneficiario
+    descricao: Cargo do beneficiário
+  - caminho: Diarias/Relacao
+    item: numeroDiaria
+    descricao: Número de diárias usufruídas por afastamento
+  - caminho: Diarias/Relacao
+    item: dataInicioAfastamento
+    descricao: Período Inicial de afastamento
+  - caminho: Diarias/Relacao
+    item: dataFimAfastamento
+    descricao: Período Final de afastamento
+  - caminho: Diarias/Relacao
+    item: motivoAfastamento
+    descricao: Motivo do afastamento
+  - caminho: Diarias/Relacao
+    item: localDestino
+    descricao: Local de destino
+  - caminho: Diarias/Relacao
+    item: valorTotal
+    descricao: Valor Total
+  - caminho: Diarias/Relacao
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Diarias/Relacao
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas
+  - caminho: Diarias/Relacao
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Diarias/Relacao
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados da Diária
+- numero: '7.2'
+  dimensao: 7
+  rotulo: Tabela de valores de diárias
+  pergunta: Divulga tabela ou relação que explicite os valores das diárias dentro do Estado, fora do Estado
+    e fora do país, conforme legislação local?
+  classificacao: obrigatoria
+  fundamentacao: Art. 48-A, I, da LC nº 101/2000; arts. 3º, incisos I, II, III, IV e V, 7º, incisos VI,
+    e 8º da Lei nº 12.527/2011, LAI, art. 37, "caput", da CF (princípio da publicidade) e art. 8º, inciso
+    I, "e" do Decreto nº 10.540/20.
+  pagina: 62
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Tabela com os valores dentro do estado, fora do estado e fora do país, na seção de diárias.
+    Se não existe diária internacional, dizer isso.
+  atualidade_dias: 365
+  marcacoes:
+  - caminho: Diarias/TabelaValores
+    item: valorEstadual
+    descricao: Valores das diárias dentro do Estado
+  - caminho: Diarias/TabelaValores
+    item: valorNacional
+    descricao: Valores das diárias nacionalmente
+  - caminho: Diarias/TabelaValores
+    item: valorInternacional
+    descricao: Valores das diárias internacionalmente
+  - caminho: Diarias/TabelaValores
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Diarias/TabelaValores
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas
+  - caminho: Diarias/TabelaValores
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+- numero: '8.1'
+  dimensao: 8
+  rotulo: Relação de licitações
+  pergunta: Divulga a relação das licitações em ordem sequencial, informando o número e modalidade licitatória,
+    o objeto, a data, o valor estimado/homologado e a situação?
+  classificacao: obrigatoria
+  fundamentacao: 'Arts. 7º, VI, e 8º, § 1º, IV, da Lei nº 12.527/2011 (LAI). Para as Estatais: art. 34
+    da Lei nº 13.303/2016 e, por analogia, como referência metodológica nacional do PNTP (Atricon): art.
+    7º, § 3º, inciso V, do Decreto federal nº 7.724/2012 e arts. 10, 11 e 22 da Portaria Interministerial
+    CGU/MPOG nº 140/2006.'
+  pagina: 64
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Tabela em ordem sequencial com número e modalidade, objeto, data de abertura, valor estimado
+    ou homologado e situação do certame.
+  atualidade_dias: 30
+  filtro_minimo: ano, mês, situação do certame e modalidade
+  marcacoes:
+  - caminho: Licitacoes
+    item: modalidadeLicitacao
+    descricao: Modalidade licitatória
+  - caminho: Licitacoes
+    item: objetoLicitacao
+    descricao: Descrição do objeto
+  - caminho: Licitacoes
+    item: dataLicitacao
+    descricao: Data da sessão de abertura da licitação
+  - caminho: Licitacoes
+    item: valorLicitacao
+    descricao: Valor estimado ou homologado
+  - caminho: Licitacoes
+    item: faseLicitacao
+    descricao: Informação acerca da situação do certame
+  - caminho: Licitacoes
+    item: sequencia
+    descricao: Sequência da licitação
+  - caminho: Licitacoes
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: Licitacoes
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diversos formatos
+  - caminho: Licitacoes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Licitacoes
+    item: historicoExercicio
+    descricao: Existência de histórico (dos últimos 3 anos) das informações
+- numero: '8.2'
+  dimensao: 8
+  rotulo: Editais de licitação
+  pergunta: Divulga a íntegra dos editais de licitação?
+  classificacao: obrigatoria
+  fundamentacao: 'Arts. 7º, VI, e 8º, §1º, IV, da Lei nº 12.527/2011, LAI c/c art. 25, § 3º, da Lei 14.133/2021.
+    Nas Estatais: c/c art. 39, da Lei 13.303/2016.'
+  pagina: 66
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Íntegra dos editais dos certames em andamento e encerrados.
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Licitacoes
+    item: editalLicitacao
+    descricao: Editais de licitação
+  - caminho: Licitacoes
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: Licitacoes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Licitacoes
+    item: historicoExercicio
+    descricao: Existência de histórico (dos últimos 3 anos) das informações
+- numero: '8.3'
+  dimensao: 8
+  rotulo: Documentos das licitações
+  pergunta: Divulga a íntegra dos demais documentos das fases interna e externa das licitações?
+  classificacao: obrigatoria
+  fundamentacao: 'Arts. 7º, VI, e 8º, § 1º, IV, da Lei nº 12.527/2011, LAI c/c art. 25, § 3º, da Lei 14.133/2021.
+    Nas Estatais: c/c art. 39, da Lei 13.303/2016.'
+  pagina: 67
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: 'Íntegra dos documentos das fases interna e externa: termo de referência, justificativa,
+    pareceres, orçamento, edital e anexos, atas, homologação.'
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Licitacoes
+    item: docFasesLicitacao
+    descricao: Demais documentos das fases interna e externa das licitações (termo de referência/projeto
+      básico, justificativa da licitação, pareceres técnicos/jurídicos, ...)
+  - caminho: Licitacoes
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: Licitacoes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Licitacoes
+    item: historicoExercicio
+    descricao: Existência de histórico (dos últimos 3 anos) das informações
+- numero: '8.4'
+  dimensao: 8
+  rotulo: Dispensas e inexigibilidades
+  pergunta: Divulga a íntegra dos principais documentos dos processos de dispensa e inexigibilidade de
+    licitação?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 7º, VI, e 8º, §1º, IV, da Lei nº 12.527/2011, LAI e art. 72, parágrafo único, da
+    Lei nº 14.133/2021; para as estatais, c/c art. 39 da Lei nº 13.303/2016.
+  pagina: 69
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: 'Documentos das dispensas e inexigibilidades: termo de referência, justificativa do fornecedor
+    e do preço, pareceres e ratificação.'
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Licitacoes
+    item: docDispensaLicitacao
+    descricao: Principais documentos dos processos de dispensa e inexigibilidade de licitação (justificativa
+      da escolha do fornecedor e preço, ato de homologação/ratificação da autoridade superior, ...)
+  - caminho: Licitacoes
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: Licitacoes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Licitacoes
+    item: historicoExercicio
+    descricao: Existência de histórico (dos últimos 3 anos) das informações
+- numero: '8.5'
+  dimensao: 8
+  rotulo: Atas de adesão (SRP)
+  pergunta: Divulga a íntegra das Atas de Adesão (SRP)?
+  classificacao: obrigatoria
+  fundamentacao: 'Arts. 7º, VI, e 8º, § 1º, IV, da Lei nº 12.527/2011 (LAI); arts. 82 a 86 da Lei nº 14.133/2021
+    (Sistema de Registro de Preços) e art. 174, § 2º, inciso V, da mesma Lei (divulgação das atas de registro
+    de preços no Portal Nacional de Contratações Públicas, PNCP); regulamentos locais do SRP: para as
+    unidades estaduais, o Decreto estadual nº 342/2023 e alterações; para a Administração Indireta de
+    Aracaju, o Decreto municipal nº 7.178/2023 e alterações. Por analogia, como referência metodológica
+    nacional do PNTP (Atricon): art. 18, § 4º, do Decreto federal nº 11.462/2023, aplicável à Administração
+    Pública federal (norma que revogou o Decreto federal nº 7.892/2013, este aplicável apenas a atas e
+    processos regidos pela legislação anterior).'
+  pagina: 71
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Íntegra das atas de adesão a registro de preços, na seção de licitações ou de contratos.
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Licitacoes
+    item: atasLicitacao
+    descricao: Atas de Adesão (SRP)
+  - caminho: Licitacoes
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: Licitacoes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Licitacoes
+    item: historicoExercicio
+    descricao: Existência de histórico (dos últimos 3 anos) das informações
+- numero: '8.6'
+  dimensao: 8
+  rotulo: Plano de contratações anual
+  pergunta: Divulga o plano de contratações anual?
+  classificacao: recomendada
+  fundamentacao: Art. 12, §1º, da Lei 14.133/2021.
+  pagina: 71
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  orientacao: Publicar o plano de contratações anual do exercício atual.
+  atualidade: Plano do exercício atual publicado.
+  marcacoes:
+  - caminho: Licitacoes/PlanoAnualContratacoes
+    item: contratacoesAnual
+    descricao: Plano de contratações anual (art. 12, VII, da Lei n. 14.133)
+  - caminho: Licitacoes/PlanoAnualContratacoes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+- numero: '8.7'
+  dimensao: 8
+  rotulo: Licitantes sancionados
+  pergunta: Divulga a relação dos licitantes e/ou contratados sancionados administrativamente pela Unidade?
+  classificacao: recomendada
+  fundamentacao: 'Arts. 156 e 161 da Lei nº 14.133/2021. Para as Estatais: art. 83 da Lei nº 13.303/2016
+    c/c art. 161 da Lei nº 14.133/2021 e, por analogia, como referência metodológica nacional do PNTP
+    (Atricon): arts. 12 e 22 da Portaria Interministerial CGU/MPOG nº 140/2006.'
+  pagina: 73
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Lista dos licitantes e contratados sancionados pela unidade. Sem sanções, declarar o período
+    sem ocorrência e a data de atualização.
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Licitacoes/Sancoes
+    item: nomeSancionado
+    descricao: Nome dos licitante e/ou contratado sancionado administrativamente pela Unidade
+  - caminho: Licitacoes/Sancoes
+    item: idSancionado
+    descricao: CNPJ/CPF do licitante e/ou contratado sancionado administrativamente pela Unidade
+  - caminho: Licitacoes/Sancoes
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: Licitacoes/Sancoes
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diversos formatos
+  - caminho: Licitacoes/Sancoes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: Licitacoes/Sancoes
+    item: historicoExercicio
+    descricao: Existência de histórico (dos últimos 3 anos) das informações
+- numero: '9.1'
+  dimensao: 9
+  rotulo: Relação de contratos
+  pergunta: Divulga a relação dos contratos celebrados em ordem sequencial, com o seu respectivo resumo,
+    contendo, no mínimo, indicação do contratado(a), do valor, do objeto e da vigência, bem como dos aditivos
+    deles decorrentes?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 7º, VI e 8º, §1º, inciso IV, da Lei nº 12.527/2011, LAI; para as estatais, arts.
+    39 e 48 da Lei nº 13.303/2016.
+  pagina: 75
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Lista sequencial dos contratos com contratado, valor, objeto, vigência e aditivos.
+  atualidade_dias: 30
+  filtro_minimo: período
+  marcacoes:
+  - caminho: Contratos
+    item: numeroContrato
+    descricao: Número do Contrato
+  - caminho: Contratos
+    item: contratado
+    descricao: Contratado
+  - caminho: Contratos
+    item: valorContrato
+    descricao: Valor
+  - caminho: Contratos
+    item: objeto
+    descricao: Objeto
+  - caminho: Contratos
+    item: inicioContrato
+    descricao: Início da vigência do contrato
+  - caminho: Contratos
+    item: fimContrato
+    descricao: Fim da vigência do contrato
+  - caminho: Contratos
+    item: sequencia
+    descricao: Sequência do contrato
+  - caminho: Contratos
+    item: termoAditivo
+    descricao: Link para o Termo Aditivo
+  - caminho: Contratos
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Contratos
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados dos contratos
+  - caminho: Contratos
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos contratos
+  - caminho: Contratos
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      contratos
+- numero: '9.2'
+  dimensao: 9
+  rotulo: Íntegra dos contratos
+  pergunta: Divulga o inteiro teor dos contratos e dos respectivos termos aditivos?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 7º, VI e 8º, §1º, inciso IV, da Lei nº 12.527/2011, LAI; para as estatais, arts.
+    39 e 51 da Lei nº 13.303/2016.
+  pagina: 76
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Íntegra dos contratos e dos termos aditivos.
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Contratos
+    item: termoAditivo
+    descricao: Link para o Termo Aditivo
+  - caminho: Contratos
+    item: linkContrato
+    descricao: Link para a íntegra do contrato
+  - caminho: Contratos
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Contratos
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos contratos
+  - caminho: Contratos
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      contratos
+- numero: '9.3'
+  dimensao: 9
+  rotulo: Fiscais de contratos
+  pergunta: Divulga a relação/lista dos fiscais de cada contrato vigente e encerrado?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 7º, VI e 8º, §1º, inciso IV, da Lei nº 12.527/2011, LAI.
+  pagina: 77
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Relação dos fiscais dos contratos vigentes e encerrados, indicando os contratos de cada
+    um. Só no detalhe de cada contrato não atende.
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Contratos/GestoresFiscais
+    item: fiscalGestor
+    descricao: Nome do fiscal/gestor de contrato
+  - caminho: Contratos/GestoresFiscais
+    item: contratoFiscal
+    descricao: Indicação dos contratos pelos quais são responsáveis
+  - caminho: Contratos/GestoresFiscais
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Contratos/GestoresFiscais
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados dos contratos
+  - caminho: Contratos/GestoresFiscais
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos contratos
+  - caminho: Contratos/GestoresFiscais
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      contratos
+- numero: '9.4'
+  dimensao: 9
+  rotulo: Ordem cronológica de pagamentos
+  pergunta: Divulga a ordem cronológica de seus pagamentos, bem como as justificativas que fundamentaram
+    a eventual alteração dessa ordem?
+  classificacao: obrigatoria
+  fundamentacao: Art. 141, § 3º, da Lei 14.133/2021.
+  pagina: 78
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Lista dos créditos na ordem cronológica (vencimento, pagamento, credor, valor) e as justificativas
+    de qualquer alteração dessa ordem.
+  atualidade_dias: 30
+  marcacoes:
+  - caminho: Contratos/OrdemCronologica
+    item: dataVencimento
+    descricao: Data de vencimento
+  - caminho: Contratos/OrdemCronologica
+    item: dataPagamento
+    descricao: Data de pagamento
+  - caminho: Contratos/OrdemCronologica
+    item: credor
+    descricao: Nome do credor
+  - caminho: Contratos/OrdemCronologica
+    item: valorPagamento
+    descricao: Valor do pagamento
+  - caminho: Contratos/OrdemCronologica
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: Contratos/OrdemCronologica
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos do resultados dos contratos
+  - caminho: Contratos/OrdemCronologica
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos contratos
+  - caminho: Contratos/OrdemCronologica
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      contratos
+- numero: '10.1'
+  dimensao: 10
+  rotulo: Balanço geral
+  pergunta: Publica a Prestação de Contas do Ano Anterior (Balanço Geral)?
+  classificacao: obrigatoria
+  fundamentacao: Art. 48, "caput", da LC nº 101/2000.
+  pagina: 81
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Balanço geral do exercício anterior com os balanços orçamentário, financeiro e patrimonial
+    e as variações patrimoniais. PDF precisa ser pesquisável.
+  atualidade: Demonstrativos do último exercício exigível.
+  marcacoes:
+  - caminho: PlanejamentoPrestacaoContas/BalancoGeral
+    item: balancoGeralAnoAnterior
+    descricao: Balanço Geral do exercício anterior (incluindo demonstrativos contábeis)
+  - caminho: PlanejamentoPrestacaoContas/BalancoGeral
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa
+  - caminho: PlanejamentoPrestacaoContas/BalancoGeral
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: PlanejamentoPrestacaoContas/BalancoGeral
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das informações
+- numero: '10.2'
+  dimensao: 10
+  rotulo: Relatório de gestão
+  pergunta: Divulga o Relatório de Gestão ou Atividades?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, §1º, inciso V, da Lei nº 12.527/2011, LAI.
+  pagina: 82
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Relatório de gestão ou de atividades do exercício anterior, em seção própria e em PDF pesquisável.
+  atualidade: Relatório do último exercício encerrado.
+  marcacoes:
+  - caminho: PlanejamentoPrestacaoContas/RelatorioGestao
+    item: relatorioGestao
+    descricao: Relatório de gestão ou atividades do exercício anterior
+  - caminho: PlanejamentoPrestacaoContas/RelatorioGestao
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa
+  - caminho: PlanejamentoPrestacaoContas/RelatorioGestao
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: PlanejamentoPrestacaoContas/RelatorioGestao
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das informações
+- numero: '10.3'
+  dimensao: 10
+  rotulo: Julgamento das contas
+  pergunta: Divulga a íntegra da decisão da apreciação ou julgamento das contas pelo Tribunal de Contas?
+  classificacao: obrigatoria
+  fundamentacao: Art. 48, “caput”, da LRF.
+  pagina: 84
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  orientacao: Íntegra do acórdão ou parecer do Tribunal de Contas sobre as contas da unidade, não só a
+    conclusão.
+  atualidade: Último acórdão ou parecer do Tribunal disponível.
+  marcacoes:
+  - caminho: PlanejamentoPrestacaoContas/TCE
+    item: integraJulgamentoTCE
+    descricao: Integra do julgamento das contas pelo Tribunal de Contas
+  - caminho: PlanejamentoPrestacaoContas/TCE
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: PlanejamentoPrestacaoContas/TCE
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das informações
+- numero: '10.4'
+  dimensao: 10
+  rotulo: Relatório de Gestão Fiscal
+  pergunta: Divulga o Relatório de Gestão Fiscal (RGF)?
+  classificacao: essencial
+  fundamentacao: Art. 48, caput, da LC nº 101/2000.
+  pagina: 85
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - filtro de pesquisa
+  orientacao: Relatório de Gestão Fiscal com todos os anexos obrigatórios, em seção própria.
+  atualidade: RGF do último quadrimestre exigível (até 30 dias após o fim do quadrimestre).
+  marcacoes:
+  - caminho: PlanejamentoPrestacaoContas/RGF
+    item: RGF
+    descricao: Relatório de Gestão Fiscal com anexos obrigatórios
+  - caminho: PlanejamentoPrestacaoContas/RGF
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa
+  - caminho: PlanejamentoPrestacaoContas/RGF
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: PlanejamentoPrestacaoContas/RGF
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das informações
+- numero: '10.5'
+  dimensao: 10
+  rotulo: Plano estratégico
+  pergunta: Divulga o plano estratégico institucional?
+  classificacao: recomendada
+  fundamentacao: 'Art. 3º, incisos I a III, c/c art. 7º, VII, "a", c/c art. 8º, § 1º, V, da Lei nº 12.527/2011
+    (LAI). Para as estatais independentes, por analogia, como referência metodológica nacional do PNTP
+    (Atricon): art. 7º, § 3º, II, do Decreto federal nº 7.724/2012.'
+  pagina: 86
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Plano estratégico com objetivos, indicadores e metas (não confundir com o PPA).
+  marcacoes:
+  - caminho: PlanejamentoPrestacaoContas/PlanoEstrategico
+    item: planoEstrategico
+    descricao: Plano estratégico institucional com metas e indicadores
+- numero: '10.6'
+  dimensao: 10
+  rotulo: Balancetes mensais
+  pergunta: Publica os Balancetes Mensais?
+  classificacao: obrigatoria
+  fundamentacao: Art. 48, caput, da LC nº 101/2000 c/c art. 7º, VI, da Lei nº 12.527/2011.
+  pagina: 87
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Balancetes mensais com a execução de receitas e despesas do mês, identificados por mês e
+    exercício. Exigido só na Matriz 2.
+  atualidade: Balancete do último mês exigível (recomendado até 30 dias após o fim do mês).
+  matriz: 2
+  marcacoes:
+  - caminho: PlanejamentoPrestacaoContas/Balancetes
+    item: balanceteMensal
+    descricao: Balancete mensal
+  - caminho: PlanejamentoPrestacaoContas/Balancetes
+    item: filtroPesquisa
+    descricao: Pesquisa de informações com utilização de filtros
+  - caminho: PlanejamentoPrestacaoContas/Balancetes
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diferentes formatos dos resultados da pesquisa
+  - caminho: PlanejamentoPrestacaoContas/Balancetes
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas em relação aos critérios dos contratos
+  - caminho: PlanejamentoPrestacaoContas/Balancetes
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das Informações atualizadas em relação aos critérios dos
+      contratos
+- numero: '11.1'
+  dimensao: 11
+  rotulo: SIC e setor responsável
+  pergunta: Existe o SIC no site ou no portal de transparência e indica a unidade/setor responsável?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 8º, §3º, VII e 9º, I, da Lei nº 12.527/2011, LAI.
+  pagina: 88
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Indicar no portal qual unidade da estrutura é responsável pelo SIC.
+  marcacoes:
+  - caminho: SIC/Detalhe
+    item: setorResponsavel
+    descricao: Unidade/setor responsável
+- numero: '11.2'
+  dimensao: 11
+  rotulo: Contato do SIC
+  pergunta: Indica o endereço físico, o telefone e o e-mail da unidade responsável pelo SIC, além do horário
+    de funcionamento?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 8º, §1º, I, da Lei nº 12.527/2011, LAI e art. 6º, VI, b, da Lei nº 13.460/2017.
+  pagina: 89
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Endereço, telefone, e-mail e horário de funcionamento do SIC.
+  marcacoes:
+  - caminho: SIC/Detalhe
+    item: enderecoSetor
+    descricao: Endereço físico do setor responsável
+  - caminho: SIC/Detalhe
+    item: telefoneSetor
+    descricao: Telefone do setor responsável
+  - caminho: SIC/Detalhe
+    item: emailSetor
+    descricao: E-mail do setor responsável
+  - caminho: SIC/Detalhe
+    item: horarioFuncionamentoSetor
+    descricao: Horário de funcionamento do setor responsável
+- numero: '11.3'
+  dimensao: 11
+  rotulo: Pedido eletrônico (e-SIC)
+  pergunta: Há possibilidade de envio de pedidos de informação de forma eletrônica (e-SIC)?
+  classificacao: obrigatoria
+  fundamentacao: Art. 10, §2º, da Lei nº 12.527/2011, LAI.
+  pagina: 90
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Canal eletrônico para pedido de acesso à informação, com identificação, contato e conteúdo
+    do pedido. Se ficar na ouvidoria, precisa da opção "Pedido de Acesso à Informação".
+  marcacoes:
+  - caminho: SIC/eSIC
+    item: cadastroESIC
+    descricao: Campo com serigyLink redirecionando para a plataforma Fala.BR (https://falabr.cgu.gov.br)
+      para cadastro do e-SIC
+    grupo: a
+  - caminho: SIC/eSIC/Cadastro
+    item: cadastroESIC
+    descricao: Formulário com campos básicos para cadastro do e-SIC
+    grupo: b
+  - caminho: SIC/eSIC/Cadastro
+    item: nomeCadastro
+    descricao: Campo de Nome Completo
+    grupo: b
+  - caminho: SIC/eSIC/Cadastro
+    item: emailCadastro
+    descricao: Campo de E-mail
+    grupo: b
+  - caminho: SIC/eSIC/Cadastro
+    item: conteudoPedido
+    descricao: Conteúdo do pedido
+    grupo: b
+- numero: '11.4'
+  dimensao: 11
+  rotulo: e-SIC sem exigências
+  pergunta: 'A solicitação por meio de e-SIC é simples, ou seja, sem a exigência de itens de identificação
+    do requerente que dificultem ou impossibilitem o acesso à informação, tais como: envio de documentos,
+    assinatura reconhecida, declaração de responsabilidade, maioridade?'
+  classificacao: obrigatoria
+  fundamentacao: Art. 10, §1º, da Lei nº 12.527/2011, LAI.
+  pagina: 93
+  itens_verificacao:
+  - disponibilidade
+  orientacao: O pedido não pode exigir documentos, assinatura reconhecida, declaração de responsabilidade
+    ou maioridade. Cadastro prévio é permitido.
+  marcacoes:
+  - caminho: SIC/eSIC
+    item: cadastroESIC
+    descricao: Campo com serigyLink redirecionando para a plataforma Fala.BR (https://falabr.cgu.gov.br)
+      para cadastro do e-SIC
+    grupo: a
+  - caminho: SIC/eSIC/Cadastro
+    item: cadastroESIC
+    descricao: Formulário com campos básicos para cadastro do e-SIC
+    grupo: b
+  - caminho: SIC/eSIC/Cadastro
+    item: nomeCadastro
+    descricao: Campo de Nome Completo
+    grupo: b
+  - caminho: SIC/eSIC/Cadastro
+    item: emailCadastro
+    descricao: Campo de E-mail
+    grupo: b
+  - caminho: SIC/eSIC/Cadastro
+    item: conteudoPedido
+    descricao: Conteúdo do pedido
+    grupo: b
+- numero: '11.5'
+  dimensao: 11
+  rotulo: Regulamentação local da LAI
+  pergunta: Divulga nesta seção, instrumento normativo local que regulamente a Lei nº 12.527/2011 (LAI)?
+  classificacao: obrigatoria
+  fundamentacao: Art. 45 da Lei nº 12.527/2011, LAI.
+  pagina: 93
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Publicar o ato local que regulamenta a LAI (no Estado, o Decreto estadual nº 30.947/2017),
+    em local visível junto da transparência ou da LAI.
+  marcacoes:
+  - caminho: SIC/LAI
+    item: lai
+    descricao: Instrumento normativo local que regulamente a Lei nº 12.527/2011 - LAI
+- numero: '11.6'
+  dimensao: 11
+  rotulo: Prazos e recursos do e-SIC
+  pergunta: Divulga, na seção relativa ao e-SIC, os prazos de resposta ao cidadão, incluindo o recursal,
+    e as autoridades competentes para o exame dos pedidos, além do procedimento referente à realização
+    do pedido e de eventual recurso?
+  classificacao: recomendada
+  fundamentacao: Art. 7, 15 da Lei nº 12.527/2011, LAI.
+  pagina: 94
+  itens_verificacao:
+  - disponibilidade
+  orientacao: 'Na seção do e-SIC: prazos de resposta e de recurso, autoridades que examinam os pedidos
+    e o passo a passo do pedido e do recurso.'
+  marcacoes:
+  - caminho: SIC/eSIC
+    item: prazoResposta
+    descricao: Prazos de resposta ao cidadão
+  - caminho: SIC/eSIC
+    item: recursal
+    descricao: Recursal
+  - caminho: SIC/eSIC
+    item: autoridadeExame
+    descricao: Autoridades competentes para o exame dos pedidos
+  - caminho: SIC/eSIC
+    item: procedimentoPedido
+    descricao: Procedimento referente à realização do pedido e de eventual recurso
+- numero: '11.7'
+  dimensao: 11
+  rotulo: Relatório estatístico do SIC
+  pergunta: Divulga relatório anual estatístico contendo a quantidade de pedidos de acesso recebidos,
+    atendidos, indeferidos, bem como informações genéricas sobre os solicitantes?
+  classificacao: obrigatoria
+  fundamentacao: Art. 30, inciso III, da Lei nº 12.527/2011, LAI.
+  pagina: 95
+  itens_verificacao:
+  - disponibilidade
+  - atualidade
+  - série histórica
+  - gravação de relatórios
+  - filtro de pesquisa
+  orientacao: Relatório anual com pedidos recebidos, atendidos e indeferidos e dados gerais dos solicitantes.
+  atualidade: Relatório do último exercício encerrado.
+  marcacoes:
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: pedidosRecebidos
+    descricao: Pedidos de acesso recebidos
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: pedidosAtendidos
+    descricao: Pedidos atendidos
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: pedidosIndeferidos
+    descricao: Pedidos indeferidos
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: infoGenericas
+    descricao: Quaisquer informações genéricas sobre os solicitantes
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: filtroPesquisa
+    descricao: Ferramenta de pesquisa específica
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: salvarRelatorio
+    descricao: Gravação de relatórios em diversos formatos
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: dataUltimaAtualizacao
+    descricao: Informações atualizadas
+  - caminho: SIC/RelatorioAnualEstatistico
+    item: historicoExercicio
+    descricao: Histórico (dos últimos 3 anos) das informações
+- numero: '12.1'
+  dimensao: 12
+  rotulo: Símbolo de acessibilidade
+  pergunta: O site oficial e o portal de transparência contêm símbolo de acessibilidade em destaque?
+  classificacao: obrigatoria
+  fundamentacao: Art. 63, § 1º, da Lei nº 13.146/2015.
+  pagina: 98
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Símbolo de acessibilidade em destaque no site e no portal.
+  marcacoes:
+  - caminho: '*'
+    item: acessibilidadeSimbolo
+    descricao: Contém símbolo de acessibilidade em destaque
+- numero: '12.2'
+  dimensao: 12
+  rotulo: Caminho de navegação
+  pergunta: O site e o portal de transparência contêm exibição do “caminho” de páginas percorridas pelo
+    usuário?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, §3º, inciso VIII, da Lei nº 12.527/2011, LAI e art. 63, "caput" e § 1º, da Lei
+    nº 13.146/15, Art. 3º, incisos XIX, da Lei 14.129/2021.
+  pagina: 98
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Exibir o caminho de páginas percorrido (migalha de pão) no site e no portal.
+  marcacoes:
+  - caminho: '*'
+    item: acessibilidadeCaminhoPaginas
+    descricao: Exibição do caminho de páginas percorridas pelo usuário - Componente "migalha de pão"
+- numero: '12.3'
+  dimensao: 12
+  rotulo: Alto contraste
+  pergunta: O site e o portal de transparência contêm opção de alto contraste?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, §3º, VIII, da Lei nº 12.527/2011, LAI; art. 63, da Lei nº 13.146/2015 e art.
+    3º, XIX, da Lei nº 14.129/2021.
+  pagina: 99
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Opção de alto contraste no site e no portal.
+  marcacoes:
+  - caminho: '*'
+    item: acessibilidadeAltoContraste
+    descricao: Opção de alto contraste
+- numero: '12.4'
+  dimensao: 12
+  rotulo: Tamanho do texto
+  pergunta: O site e o portal de transparência contêm ferramenta de redimensionamento de texto?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º, §3º, VIII, da Lei nº 12.527/2011, LAI; art. 63, da Lei nº 13.146/2015 e art.
+    3º, XIX, da Lei nº 14.129/2021.
+  pagina: 100
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Ferramenta para aumentar e reduzir o texto no site e no portal.
+  marcacoes:
+  - caminho: '*'
+    item: acessibilidadeRedimensionamentoTexto
+    descricao: Ferramenta de redimensionamento de texto
+- numero: '12.5'
+  dimensao: 12
+  rotulo: Mapa do site
+  pergunta: Contém mapa do site institucional?
+  classificacao: recomendada
+  fundamentacao: Art. 8º, § 3º, VIII, da Lei nº 12.527/2011, LAI; art. 63, da Lei nº 13.146/2015 e art.
+    3º, XIX, da Lei nº 14.129/2021.
+  pagina: 101
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Mapa do site, ao menos no site institucional.
+  marcacoes:
+  - caminho: '*'
+    item: acessibilidadeMapaSite
+    descricao: Mapa do Site
+- numero: '13.1'
+  dimensao: 13
+  rotulo: Ouvidoria presencial
+  pergunta: Há informações sobre o atendimento presencial pela Ouvidoria (Indicação de endereço físico
+    e telefone, além do horário de funcionamento)?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 8º, §1º, I, e 9º, da Lei nº 12.527/2011, LAI c/c arts. 6º, VI, b, 7º, § 2º, VI,
+    e 10, § 4º, da Lei nº 13.460/2017 c/c arts. 24, I, a, e 27, II, da Lei 14.129/2021.
+  pagina: 103
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Endereço, telefone e horário de funcionamento da ouvidoria.
+  marcacoes:
+  - caminho: Ouvidoria
+    item: enderecoSetor
+    descricao: Endereço físico do setor responsável
+  - caminho: Ouvidoria
+    item: telefoneSetor
+    descricao: Telefone do setor responsável
+  - caminho: Ouvidoria
+    item: horarioFuncionamentoSetor
+    descricao: Horário de funcionamento do setor responsável
+- numero: '13.2'
+  dimensao: 13
+  rotulo: Ouvidoria eletrônica
+  pergunta: Há canal eletrônico de acesso/interação com a ouvidoria?
+  classificacao: obrigatoria
+  fundamentacao: Art. 8º,§3º, VII, Art. 10, §2º, da Lei nº 12.527/2011, LAI c/c Art. 10, § 4º, da Lei
+    nº 13.460/2017 c/c Art. 27, IV, da Lei nº 14.129/2021.
+  pagina: 104
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Canal eletrônico para sugestão, elogio, solicitação, reclamação e denúncia, separado do
+    e-SIC.
+  marcacoes:
+  - caminho: Ouvidoria
+    item: faleConosco
+    descricao: Fale Conosco
+- numero: '13.3'
+  dimensao: 13
+  rotulo: Carta de serviços
+  pergunta: Divulga Carta de Serviços ao Usuário?
+  classificacao: obrigatoria
+  fundamentacao: Art. 7º, §4º, da Lei nº 13.460/2017.
+  pagina: 105
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Carta de Serviços ao Usuário atualizada, com serviços, requisitos, etapas, prazos, formas
+    de prestação e de manifestação.
+  marcacoes:
+  - caminho: Ouvidoria
+    item: servicoUsuario
+    descricao: Carta de Serviços ao Usuário
+- numero: '14.1'
+  dimensao: 14
+  rotulo: Encarregado de dados (LGPD)
+  pergunta: Identifica o encarregado/responsável pelo tratamento de dados pessoais e disponibiliza Canal
+    de Comunicação com esse servidor (telefone e/ou e-mail)?
+  classificacao: obrigatoria
+  fundamentacao: Arts. 5º, inciso VIII e 23, inciso III, 41, § 1º da LGPD (Lei 13.709/ 2018) + Art. 3º,
+    incisos XVII, da Lei 14.129/2021.
+  pagina: 107
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Nome do encarregado pelo tratamento de dados pessoais e um canal de contato (telefone ou
+    e-mail).
+  marcacoes:
+  - caminho: LGPDeGovernoDigital
+    item: nomeResponsavel
+    descricao: Nome do encarregado/responsável pelo tratamento de dados pessoais
+  - caminho: LGPDeGovernoDigital
+    item: contatoResponsavel
+    descricao: Telefone e/ou email do encarregado/responsável pelo tratamento de dados pessoais
+- numero: '14.2'
+  dimensao: 14
+  rotulo: Política de privacidade
+  pergunta: Publica a sua Política de Privacidade e Proteção de Dados?
+  classificacao: recomendada
+  fundamentacao: Art. 50, inciso I, da LGPD (Lei 13.709/ 2018); Art. 3º, incisos XVII, da Lei 14.129/2021.
+  pagina: 108
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Publicar a política de privacidade e proteção de dados da unidade.
+  marcacoes:
+  - caminho: LGPDeGovernoDigital
+    item: politicaPrivacidade
+    descricao: Política de Privacidade e Proteção de Dados
+- numero: '14.3'
+  dimensao: 14
+  rotulo: Serviços digitais
+  pergunta: Possibilita a demanda e o acesso a serviços públicos por meio digital, sem necessidade de
+    solicitação presencial?
+  classificacao: obrigatoria
+  fundamentacao: 'Arts. 3º, incisos II, III e X, e 14 da Lei nº 14.129/2021. Para as empresas estatais,
+    por analogia, como referência metodológica nacional do PNTP (Atricon): art. 8º, inciso I, do Decreto
+    federal nº 7.724/2012.'
+  pagina: 109
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Permitir pedir e acessar serviços públicos pela internet, sem atendimento presencial.
+  marcacoes:
+  - caminho: LGPDeGovernoDigital/Servicos
+    item: servicoPublico
+    descricao: Serviços públicos por meio digital
+- numero: '14.4'
+  dimensao: 14
+  rotulo: Dados abertos
+  pergunta: Possibilita o acesso automatizado por sistemas externos em dados abertos (estruturados e legíveis
+    por máquina), e a página contém as regras de utilização?
+  classificacao: obrigatoria
+  fundamentacao: 'Art. 8º, § 3º, III, da Lei nº 12.527/2011 (LAI); arts. 3º, XXV, e 24, V, da Lei nº 14.129/2021.
+    Para as empresas estatais, por analogia, como referência metodológica nacional do PNTP (Atricon):
+    art. 8º, incisos III a V, do Decreto federal nº 7.724/2012.'
+  pagina: 111
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Oferecer dados em formato aberto e legível por máquina, com as regras de uso. Neste ciclo
+    basta um conjunto de dados.
+  marcacoes:
+  - caminho: LGPDeGovernoDigital/DadosAbertos
+    item: dadosAbertos
+    descricao: Acesso automatizado por sistemas externos em dados abertos
+- numero: '14.5'
+  dimensao: 14
+  rotulo: Pesquisa de satisfação
+  pergunta: Realiza e divulga resultados de pesquisas de satisfação?
+  classificacao: obrigatoria
+  fundamentacao: Art. 23, § 1º e 2º, da Lei nº 13.460/2017 c/c Art. 3º, inciso IV, e 24, inciso II, da
+    Lei 14.129/2021.
+  pagina: 113
+  itens_verificacao:
+  - disponibilidade
+  orientacao: Fazer pesquisas de satisfação com os usuários e publicar os resultados.
+  marcacoes:
+  - caminho: LGPDeGovernoDigital
+    item: pesquisaSatisfacao
+    descricao: Realiza pesquisas de satisfação
+  - caminho: LGPDeGovernoDigital
+    item: resultadoSatisfacao
+    descricao: Divulga resultados de pesquisas de satisfação

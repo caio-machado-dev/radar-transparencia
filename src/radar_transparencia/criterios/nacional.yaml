@@ -9,6 +9,7 @@
 # Campos:
 #   id           identificador único
 #   title        o que o portal deve divulgar
+#   rotulo       nome curto para o painel (opcional)
 #   legal_basis  fundamentação legal principal
 #   category     tema do critério
 #   weight       peso relativo na nota (padrão 1)
@@ -21,6 +22,7 @@ criterios:
   # Informações institucionais
   - id: inst-01
     title: Estrutura organizacional e competências
+    rotulo: "Estrutura e competências"
     legal_basis: "Lei 12.527/2011 (LAI), art. 8º, §1º, I"
     category: institucional
     weight: 1
@@ -28,6 +30,7 @@ criterios:
 
   - id: inst-02
     title: Endereços, telefones e horários de atendimento
+    rotulo: "Contatos e horários"
     legal_basis: "LAI, art. 8º, §1º, I"
     category: institucional
     weight: 1
@@ -35,6 +38,7 @@ criterios:
 
   - id: inst-03
     title: Perguntas frequentes
+    rotulo: "Perguntas frequentes"
     legal_basis: "LAI, art. 8º, §1º, VI"
     category: institucional
     weight: 0.5
@@ -43,6 +47,7 @@ criterios:
   # Planejamento e prestação de contas
   - id: plan-01
     title: Instrumentos de planejamento (PPA, LDO e LOA)
+    rotulo: "PPA, LDO e LOA"
     legal_basis: "LC 101/2000 (LRF), art. 48"
     category: planejamento
     weight: 1.5
@@ -50,6 +55,7 @@ criterios:
 
   - id: plan-02
     title: Relatórios fiscais (RREO e RGF)
+    rotulo: "RREO e RGF"
     legal_basis: "LRF, art. 48"
     category: planejamento
     weight: 1.5
@@ -58,6 +64,7 @@ criterios:
   # Receitas e despesas
   - id: rec-01
     title: Receitas públicas
+    rotulo: "Receitas"
     legal_basis: "LRF, art. 48-A, II"
     category: receitas
     weight: 2
@@ -65,6 +72,7 @@ criterios:
 
   - id: desp-01
     title: Despesas (empenho, liquidação e pagamento)
+    rotulo: "Despesas"
     legal_basis: "LRF, art. 48-A, I; LAI, art. 8º, §1º, III"
     category: despesas
     weight: 2.5
@@ -72,6 +80,7 @@ criterios:
 
   - id: desp-02
     title: Repasses e transferências de recursos
+    rotulo: "Repasses e convênios"
     legal_basis: "LAI, art. 8º, §1º, II"
     category: despesas
     weight: 1.5
@@ -79,6 +88,7 @@ criterios:
 
   - id: desp-03
     title: Diárias e passagens
+    rotulo: "Diárias e passagens"
     legal_basis: "LAI, art. 8º, caput"
     category: despesas
     weight: 1
@@ -87,6 +97,7 @@ criterios:
   # Pessoal
   - id: pes-01
     title: Relação de servidores e remuneração
+    rotulo: "Servidores e salários"
     legal_basis: "LAI, art. 8º, caput; STF, ARE 652.777 (Tema 483)"
     category: pessoal
     weight: 2
@@ -95,6 +106,7 @@ criterios:
   # Licitações, contratos e obras
   - id: lic-01
     title: Licitações (editais e resultados)
+    rotulo: "Licitações"
     legal_basis: "LAI, art. 8º, §1º, IV; Lei 14.133/2021, art. 54"
     category: licitacoes
     weight: 3
@@ -102,6 +114,7 @@ criterios:
 
   - id: con-01
     title: Contratos e aditivos
+    rotulo: "Contratos e aditivos"
     legal_basis: "LAI, art. 8º, §1º, IV; Lei 14.133/2021, art. 94"
     category: contratos
     weight: 2
@@ -109,6 +122,7 @@ criterios:
 
   - id: obr-01
     title: Obras públicas
+    rotulo: "Obras"
     legal_basis: "LAI, art. 8º, §1º, V"
     category: obras
     weight: 1.5
@@ -117,6 +131,7 @@ criterios:
   # Acesso à informação e ouvidoria
   - id: sic-01
     title: Serviço de Informação ao Cidadão (SIC)
+    rotulo: "SIC"
     legal_basis: "LAI, art. 9º, I"
     category: acesso-a-informacao
     weight: 2
@@ -124,6 +139,7 @@ criterios:
 
   - id: sic-02
     title: Pedido de informação pela internet (e-SIC)
+    rotulo: "e-SIC"
     legal_basis: "LAI, art. 10, §2º"
     category: acesso-a-informacao
     weight: 2
@@ -131,6 +147,7 @@ criterios:
 
   - id: sic-03
     title: Relatório estatístico de pedidos de informação
+    rotulo: "Estatísticas do SIC"
     legal_basis: "LAI, art. 30, III"
     category: acesso-a-informacao
     weight: 1
@@ -138,6 +155,7 @@ criterios:
 
   - id: ouv-01
     title: Ouvidoria
+    rotulo: "Ouvidoria"
     legal_basis: "Lei 13.460/2017, arts. 9º a 14"
     category: ouvidoria
     weight: 1.5
@@ -145,6 +163,7 @@ criterios:
 
   - id: ouv-02
     title: Carta de Serviços ao Usuário
+    rotulo: "Carta de serviços"
     legal_basis: "Lei 13.460/2017, art. 7º"
     category: ouvidoria
     weight: 1
@@ -153,6 +172,7 @@ criterios:
   # Usabilidade, acessibilidade e dados
   - id: usa-01
     title: Ferramenta de pesquisa
+    rotulo: "Busca no site"
     legal_basis: "LAI, art. 8º, §3º, I"
     category: usabilidade
     weight: 0.5
@@ -160,6 +180,7 @@ criterios:
 
   - id: usa-02
     title: Exportação em formatos abertos (CSV, JSON, XML, ODS)
+    rotulo: "Dados abertos"
     legal_basis: "LAI, art. 8º, §3º, II e III"
     category: usabilidade
     weight: 1
@@ -167,6 +188,7 @@ criterios:
 
   - id: usa-03
     title: Recursos de acessibilidade
+    rotulo: "Acessibilidade"
     legal_basis: "LAI, art. 8º, §3º, VIII; Lei 13.146/2015, art. 63"
     category: usabilidade
     weight: 1
@@ -175,6 +197,7 @@ criterios:
   # Proteção de dados
   - id: lgpd-01
     title: Identificação e contato do encarregado de dados
+    rotulo: "Encarregado de dados"
     legal_basis: "Lei 13.709/2018 (LGPD), art. 41, §1º"
     category: lgpd
     weight: 1
@@ -182,6 +205,7 @@ criterios:
 
   - id: lgpd-02
     title: Política de privacidade
+    rotulo: "Política de privacidade"
     legal_basis: "LGPD, art. 9º"
     category: lgpd
     weight: 0.5
