@@ -4,10 +4,10 @@
 # O número é o do critério na cartilha do PETP (ex.: "10.6"). Os textos abaixo são fictícios.
 
 pendencias:
-  - numero: "10.6"
-    justificativa: Balancetes em migração para o novo sistema contábil.
+  - numero: "7.1"
+    justificativa: Relação de diárias em migração para o novo sistema.
     previsao: março de 2027
-    responsavel: Setor de contabilidade
-  - numero: "2.3"
-    justificativa: Currículo do dirigente aguardando revisão.
-    previsao: janeiro de 2027
+    responsavel: Setor financeiro
+  - numero: "13.2"
+    justificativa: Relatório anual da ouvidoria em elaboração.
+    previsao: fevereiro de 2027

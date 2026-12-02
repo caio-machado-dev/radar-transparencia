@@ -137,7 +137,8 @@ def cmd_plano(args) -> int:
     pendencias = carregar_pendencias(args.pendencias)
     saida = args.saida or args.json.parent
     gerar_plano(args.json, matriz, saida, pendencias)
-    print(f"Relatório salvo em {saida / 'plano-petp.html'}")
+    print(f"Relatório salvo em {saida / 'plano-petp.html'} (e plano-petp.json atualizado).")
+    print("O plano-petp.md não muda: para refazê-lo, rode o comando petp de novo.")
     return 0
 
 

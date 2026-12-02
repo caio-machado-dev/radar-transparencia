@@ -81,6 +81,8 @@
     --alerta: #3b2f12;
     --sombra: 0 1px 0 rgb(0 0 0 / 30%), 0 10px 30px -14px rgb(0 0 0 / 60%);
   }
+  /* no escuro as cores de situação ficam claras: o número precisa de tinta escura */
+  .ponto.p-sem-secao, .ponto.p-pendente, .ponto.p-conferir { color: #0b1417; }
 }
 
 /* --- base --- */

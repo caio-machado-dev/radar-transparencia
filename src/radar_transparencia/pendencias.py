@@ -30,9 +30,10 @@ class Pendencia:
         return asdict(self)
 
 
-def carregar_pendencias(caminho: str | Path | None) -> dict[str, Pendencia]:
+def carregar_pendencias(caminho: str | Path | None) -> dict[str, Pendencia] | None:
+    """None quando não há arquivo; {} quando o arquivo existe mas está vazio."""
     if not caminho:
-        return {}
+        return None
     dados = yaml.safe_load(Path(caminho).read_text(encoding="utf-8")) or {}
     pendencias: dict[str, Pendencia] = {}
     for item in dados.get("pendencias") or []:

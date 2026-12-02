@@ -732,6 +732,17 @@ def test_cli_plano_refaz_html_com_pendencias_sem_visitar_o_portal(tmp_path, monk
     assert json.loads((destino / "plano-petp.json").read_text(encoding="utf-8"))["criterios"]
 
 
+def test_arquivo_de_pendencias_vazio_limpa_as_antigas(tmp_path):
+    dados = {"nome": "U", "criterios": [
+        {"numero": "4.1", "rotulo": "D", "classificacao": "essencial", "situacao": "pendente",
+         "pendencia": {"numero": "4.1", "justificativa": "Antiga"}}]}
+    gerar_plano(dados, _matriz_teste(), tmp_path / "a")  # sem arquivo: mantém
+    assert "Antiga" in (tmp_path / "a" / "plano-petp.html").read_text(encoding="utf-8")
+    vazio = carregar_pendencias(_pendencias(tmp_path, "pendencias: []\n"))
+    gerar_plano(dados, _matriz_teste(), tmp_path / "b", vazio)
+    assert "Antiga" not in (tmp_path / "b" / "plano-petp.html").read_text(encoding="utf-8")
+
+
 def test_gerar_plano_aceita_json_sem_campos_novos(tmp_path):
     """Planos salvos antes desta versão (sem `secoes`, `grupo` e `pendencia`) continuam abrindo."""
     dados = {"nome": "Antigo", "criterios": [

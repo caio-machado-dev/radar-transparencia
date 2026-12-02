@@ -472,9 +472,12 @@ def _rodape_tecnico(dados: dict) -> str:
 # --- montagem -----------------------------------------------------------------
 
 
-def aplicar_pendencias(dados: dict, pendencias: dict[str, Pendencia]) -> dict:
-    """Troca as pendências guardadas no JSON pelas do arquivo atual (quando há um)."""
-    if not pendencias:
+def aplicar_pendencias(dados: dict, pendencias: dict[str, Pendencia] | None) -> dict:
+    """Troca as pendências guardadas no JSON pelas do arquivo atual.
+
+    Sem arquivo (None), mantém as do JSON. Arquivo vazio ({}) limpa todas.
+    """
+    if pendencias is None:
         return dados
     novo = dict(dados)
     novo["criterios"] = [
@@ -552,7 +555,7 @@ def gerar_plano(json_plano: Path | dict, matriz: Matriz | None, saida: Path,
         dados = json_plano
     else:
         dados = json.loads(Path(json_plano).read_text(encoding="utf-8"))
-    dados = aplicar_pendencias(dados, pendencias or {})
+    dados = aplicar_pendencias(dados, pendencias)
     arquivos = arquivos_fixos()
     arquivos[ARQUIVO] = plano_html(dados, matriz)
     arquivos["plano-petp.json"] = json.dumps(dados, ensure_ascii=False, indent=2)
