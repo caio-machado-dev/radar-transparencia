@@ -1,30 +1,31 @@
 {% extends "base.html" %}
-{% from "_macros.html" import status %}
-{% block titulo %}Verificando {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% from "_macros.html" import icone, trilha %}
+{% block titulo %}Verificação: {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
 {% block conteudo %}
-<div class="cabecalho-pagina"><div class="largura">
-<p class="trilha"><a href="/">Painel</a> / <a href="/unidades/{{ unidade.id }}">{{ unidade.nome }}</a></p>
-<h1>Verificação de {{ unidade.nome }}</h1>
-</div></div>
-<div class="largura estreita">
-<section class="painel-bloco aguardando" data-situacao-url="/verificacoes/{{ verificacao.id }}/situacao">
+{{ trilha([("Início", "/"), ("Unidades", "/unidades"), (unidade.nome, "/unidades/%d" % unidade.id), ("Verificação", "")]) }}
+<section class="cartao aguardando estreito" data-situacao-url="/verificacoes/{{ verificacao.id }}/situacao">
 {% if verificacao.em_andamento %}
 <div class="radar-animado" aria-hidden="true"><span></span></div>
-<h2 data-titulo-status>{{ "Na fila" if verificacao.status == "fila" else "Verificando o portal" }}</h2>
-<p>O Radar visita cada seção que o robô do TCE-SE avalia, esperando um segundo entre as páginas para não sobrecarregar o portal. Costuma levar de 2 a 10 minutos.</p>
-<p class="contador-paginas"><b data-paginas>{{ verificacao.paginas_visitadas }}</b> páginas consultadas até agora</p>
-<p class="nota">Pode fechar esta página: a verificação continua no servidor e fica no histórico da unidade. Esta tela se atualiza sozinha.</p>
+<h1 data-titulo-status>{{ "Na fila" if verificacao.status == "fila" else "Verificando o portal" }}</h1>
+<ol class="etapas">
+<li class="feita">{{ icone("ok") }} Solicitada</li>
+<li class="{{ 'atual' if verificacao.status == 'fila' else 'feita' }}" data-etapa="fila">{{ icone("relogio") }} Na fila</li>
+<li class="{{ 'atual' if verificacao.status == 'rodando' }}" data-etapa="rodando">{{ icone("lupa") }} Visitando as seções</li>
+<li>{{ icone("lista") }} Relatório</li>
+</ol>
+<p class="contador-paginas"><b data-paginas>{{ verificacao.paginas_visitadas }}</b> páginas consultadas</p>
+<p>O Radar visita cada seção que o robô do TCE-SE avalia, com intervalo de um segundo entre páginas para não sobrecarregar o portal. Costuma levar de 2 a 10 minutos. Pode fechar esta página: a verificação continua no servidor.</p>
 <noscript><p><a class="botao" href="/verificacoes/{{ verificacao.id }}">Atualizar</a></p></noscript>
 {% else %}
-<h2>Verificação não concluída</h2>
-<p class="aviso aviso-erro">{{ verificacao.erro or "A verificação não gerou resultado." }}</p>
+<div class="vazio">{{ icone("x") }}</div>
+<h1>Verificação não concluída</h1>
+<p class="alerta alerta-erro">{{ icone("alerta") }}<span>{{ verificacao.erro or "A verificação não gerou resultado." }}</span></p>
 <p>Confira se o endereço abre no navegador. Alguns portais recusam acessos vindos de servidores na nuvem.</p>
-<form method="post" action="/unidades/{{ unidade.id }}/verificar">
+<form method="post" action="/unidades/{{ unidade.id }}/verificar" class="acoes-formulario">
 <input type="hidden" name="csrf" value="{{ csrf(request) }}">
-<button type="submit" class="botao principal">Tentar de novo</button>
-<a class="botao" href="/unidades/{{ unidade.id }}/editar">Corrigir endereço</a>
+<button type="submit" class="botao botao-primario">{{ icone("atualizar") }} Tentar de novo</button>
+<a class="botao" href="/unidades/{{ unidade.id }}/editar">{{ icone("editar") }} Corrigir endereço</a>
 </form>
 {% endif %}
 </section>
-</div>
 {% endblock %}

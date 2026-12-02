@@ -102,6 +102,17 @@ def verificacoes_da_unidade(sessao: Session, unidade: Unidade, limite: int = 50)
     )
 
 
+def atividade_recente(sessao: Session, orgao_id: int, limite: int = 8) -> list[Verificacao]:
+    return list(
+        sessao.scalars(
+            select(Verificacao)
+            .where(Verificacao.orgao_id == orgao_id)
+            .order_by(Verificacao.criada_em.desc(), Verificacao.id.desc())
+            .limit(limite)
+        )
+    )
+
+
 def em_andamento(sessao: Session, unidade_id: int) -> Verificacao | None:
     return sessao.scalar(
         select(Verificacao).where(

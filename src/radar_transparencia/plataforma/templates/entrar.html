@@ -1,31 +1,31 @@
 {% extends "base.html" %}
+{% from "_macros.html" import icone %}
 {% block titulo %}Entrar | {{ nome_produto }}{% endblock %}
-{% block classe_corpo %}app tela-entrada{% endblock %}
-{% block conteudo %}
+{% block publico %}
 <div class="entrada">
-<section class="entrada-texto">
-<p class="sobretitulo">PETP 2026 · TCE-SE</p>
-<h1>O que falta no portal, por quê e como corrigir.</h1>
-<p>O Radar visita as seções que o robô do Tribunal avalia, compara com os 66 critérios da cartilha e mostra cada apontamento com a correção. A cada verificação, você vê o que melhorou.</p>
-<ul class="entrada-lista">
-<li>Prioridade por classificação: essenciais primeiro</li>
-<li>Exemplo de marcação pronto para copiar</li>
-<li>Histórico e verificação semanal automática</li>
+<section class="entrada-apresentacao">
+<p class="rotulo">PETP 2026 · cartilha do TCE-SE</p>
+<h1>Saiba o que falta no portal da transparência, por quê e como corrigir.</h1>
+<p>O Radar visita as seções que o robô do Tribunal avalia, compara com os 66 critérios da cartilha e organiza cada apontamento com a correção.</p>
+<ul class="beneficios">
+<li>{{ icone("escudo") }}<span>Prioridade por classificação: os essenciais primeiro</span></li>
+<li>{{ icone("codigo") }}<span>Exemplo de marcação pronto para copiar</span></li>
+<li>{{ icone("tendencia") }}<span>Histórico, comparação e verificação semanal automática</span></li>
 </ul>
 </section>
-<section class="entrada-cartao" aria-labelledby="t-entrar">
-<h2 id="t-entrar">Entrar</h2>
-{% if erro %}<p class="aviso aviso-erro" role="alert">{{ erro }}</p>{% endif %}
+<section class="entrada-formulario">
+<div class="entrada-cartao">
+<h2>Entrar</h2>
+<p class="subtitulo">Use o e-mail cadastrado pelo administrador do seu órgão.</p>
+{% if erro %}<p class="alerta alerta-erro" role="alert">{{ icone("alerta") }}<span>{{ erro }}</span></p>{% endif %}
 <form method="post" action="/entrar" class="formulario">
 <input type="hidden" name="csrf" value="{{ csrf(request) }}">
 <input type="hidden" name="proximo" value="{{ proximo }}">
-<label class="campo">E-mail
-<input type="email" name="email" required autocomplete="username" value="{{ email or '' }}" autofocus></label>
-<label class="campo">Senha
-<input type="password" name="senha" required autocomplete="current-password"></label>
-<button type="submit" class="botao principal largo-total">Entrar</button>
+<label class="campo">E-mail<input type="email" name="email" required autocomplete="username" value="{{ email or '' }}" autofocus></label>
+<label class="campo">Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+<button type="submit" class="botao botao-primario botao-bloco">Entrar</button>
 </form>
-<p class="nota">Não tem conta? Peça ao administrador do seu órgão.</p>
+</div>
 </section>
 </div>
 {% endblock %}

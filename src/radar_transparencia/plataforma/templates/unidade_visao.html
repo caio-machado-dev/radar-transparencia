@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, progresso, tag_situacao, tag_classificacao %}
+{% block titulo %}{{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{% include "_unidade_topo.html" %}
+{% if not visao %}{% include "_sem_verificacao.html" %}
+{% elif visao.erro %}
+<p class="alerta alerta-erro">{{ icone("x") }}<span><b>A última verificação não concluiu.</b> {{ visao.erro }}</span></p>
+{% else %}
+<div class="sinais">
+{% for s in visao.sinais %}
+<div class="sinal sinal-{{ s.tom }}">{{ icone("ok" if s.tom == "ok" else ("alerta" if s.tom == "atencao" else "x")) }}<div><h3>{{ s.titulo }}</h3><p>{{ s.texto }}</p></div></div>
+{% endfor %}
+</div>
+
+<div class="grade grade-principal">
+<section class="cartao" aria-labelledby="t-situacao">
+<div class="cartao-titulo"><h2 id="t-situacao">{{ icone("painel") }} Situação dos {{ visao.itens | length }} critérios</h2><a href="{{ abas[1].link }}">Ver apontamentos</a></div>
+<div class="resumo-rosca">
+{{ rosca }}
+<ul class="legenda-lista">
+{% for s in ordem %}{% set c = situacoes[s] %}
+<li><span class="cor {{ c[0] }}"></span><span>{{ c[1] }}</span><b>{{ visao.contagem[s] }}</b></li>
+{% endfor %}
+</ul>
+</div>
+{% if comparacao %}
+<div class="mudancas mudancas-resumo">
+<a class="indicador critico" href="/verificacoes/{{ atual.id }}/comparacao"><span class="indicador-icone">{{ icone("tendencia") }}</span><span><b>{{ comparacao.novos | length }}</b><span>novos</span></span></a>
+<a class="indicador ok" href="/verificacoes/{{ atual.id }}/comparacao"><span class="indicador-icone">{{ icone("ok") }}</span><span><b>{{ comparacao.resolvidos | length }}</b><span>resolvidos</span></span></a>
+<a class="indicador" href="/verificacoes/{{ atual.id }}/comparacao"><span class="indicador-icone">{{ icone("relogio") }}</span><span><b>{{ comparacao.persistentes | length }}</b><span>continuam</span></span></a>
+<a class="indicador conferir" href="/verificacoes/{{ atual.id }}/comparacao"><span class="indicador-icone">{{ icone("historico") }}</span><span><b>{{ comparacao.mudaram | length }}</b><span>mudaram</span></span></a>
+</div>
+{% endif %}
+</section>
+
+<section class="cartao" aria-labelledby="t-prioridades">
+<div class="cartao-titulo"><h2 id="t-prioridades">{{ icone("alerta") }} Corrigir primeiro</h2><a href="{{ abas[1].link }}">Todos</a></div>
+{% if visao.apontamentos %}
+<ul class="prioridades">
+{% for i in visao.apontamentos[:6] %}
+<li><a href="/unidades/{{ unidade.id }}/apontamentos?criterio={{ i.numero }}{{ '&verificacao=%d' % atual.id if historica }}#{{ i.id }}"><span class="numero">{{ i.numero }}</span><span><span class="titulo-item">{{ i.rotulo }}</span><small>{{ i.nome_classificacao }} · {{ i.resumo }}</small></span>{{ tag_situacao(i.classe, i.nome_situacao) }}</a></li>
+{% endfor %}
+</ul>
+{% else %}<p class="alerta alerta-ok">{{ icone("ok") }}<span>Nenhum apontamento nesta verificação.</span></p>{% endif %}
+</section>
+</div>
+
+<div class="grade grade-2">
+<section class="cartao" aria-labelledby="t-dimensoes">
+<div class="cartao-titulo"><h2 id="t-dimensoes">{{ icone("mapa") }} Por dimensão da cartilha</h2><a href="{{ abas[2].link }}">Mapa completo</a></div>
+<div class="dimensoes">
+{% for d in visao.dimensoes %}
+<a class="dimensao-linha" href="{{ abas[2].link }}#d-{{ d.numero }}"><span class="dimensao-num">{{ d.numero }}</span><span class="dimensao-nome">{{ d.nome }}</span>{{ progresso(d.atendidos, d.aplicaveis, d.nome) }}<span class="dimensao-situacao {{ 'tem' if d.apontamentos }}">{{ d.apontamentos if d.apontamentos else "ok" }}</span></a>
+{% endfor %}
+</div>
+</section>
+<section class="cartao" aria-labelledby="t-evolucao">
+<div class="cartao-titulo"><h2 id="t-evolucao">{{ icone("tendencia") }} Evolução</h2><a href="{{ abas[3].link }}">Histórico</a></div>
+{% if linha %}{{ linha }}{% else %}<p class="subtitulo">O gráfico aparece a partir da segunda verificação concluída.</p>{% endif %}
+</section>
+</div>
+{% endif %}
+{% endblock %}

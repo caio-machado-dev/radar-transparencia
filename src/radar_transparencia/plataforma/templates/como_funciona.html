@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, trilha, tag_situacao %}
+{% block titulo %}Como funciona | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{{ trilha([("Início", "/"), ("Como funciona", "")]) }}
+<div class="topo-pagina"><div><h1>Como funciona</h1><p class="subtitulo">O que o Radar verifica, o que cada situação significa e onde ele não substitui a conferência humana.</p></div></div>
+<div class="grade grade-3">
+<section class="cartao"><div class="cartao-titulo"><h2>{{ icone("lupa") }} 1. Visita</h2></div><p>O worker abre o site e as seções do portal no caminho que o robô Serigy do TCE-SE usa, com um segundo entre páginas e respeitando o robots.txt.</p></section>
+<section class="cartao"><div class="cartao-titulo"><h2>{{ icone("codigo") }} 2. Compara</h2></div><p>Em cada seção, procura as marcações <code>serigySchema</code> e <code>serigyItem</code> esperadas, a data de atualização, a série histórica e os formatos de exportação.</p></section>
+<section class="cartao"><div class="cartao-titulo"><h2>{{ icone("lista") }} 3. Aponta</h2></div><p>Cada critério sem tudo o que a cartilha pede vira um apontamento, com o motivo, como corrigir, o exemplo de código e a página da cartilha.</p></section>
+</div>
+<div class="grade grade-2">
+<section class="cartao"><div class="cartao-titulo"><h2>{{ icone("info") }} Situações</h2></div>
+<ul class="prioridades">{% for s, c in situacoes.items() %}<li><div class="linha">{{ tag_situacao(c[0], c[1]) }}<span>{{ c[2] }}</span><span></span></div></li>{% endfor %}</ul>
+</section>
+<section class="cartao"><div class="cartao-titulo"><h2>{{ icone("escudo") }} Classificação dos critérios</h2></div>
+<ul class="prioridades">
+<li><div class="linha"><span class="tag tag-classe tag-essencial">Essencial</span><span>Se não for atendido, a unidade perde o selo mesmo com índice acima de 75%.</span><span></span></div></li>
+<li><div class="linha"><span class="tag tag-classe">Obrigatória</span><span>Conta no índice. Os apontamentos aparecem depois dos essenciais.</span><span></span></div></li>
+<li><div class="linha"><span class="tag tag-classe">Recomendada</span><span>Boa prática da cartilha, com peso menor.</span><span></span></div></li>
+</ul></section>
+</div>
+<section class="cartao"><div class="cartao-titulo"><h2>{{ icone("alerta") }} O que o Radar não confere</h2></div>
+<ul class="lista-extras">
+<li>Se o conteúdo está completo e correto: a ferramenta vê marcações, não lê os dados.</li>
+<li>Se os filtros têm os parâmetros mínimos e se a busca traz resultados relevantes.</li>
+<li>Se os PDFs são pesquisáveis e se os links de documentos abrem.</li>
+<li>Conteúdo que só aparece depois de clicar ou de executar JavaScript.</li>
+<li>O índice oficial: confirme cada correção na homologação do Invoker (Portal do TCE, menu Serigy).</li>
+</ul></section>
+{% endblock %}

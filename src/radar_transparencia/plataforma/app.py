@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -36,7 +38,7 @@ from radar_transparencia.rede import _resolver_dns
 AQUI = Path(__file__).parent
 PACOTE = Path(radar_transparencia.__file__).parent
 CSP = (
-    "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
+    "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; "
     "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 )
 RECURSOS_DO_PACOTE = {"estilo.css": "text/css", "app.js": "text/javascript",
@@ -123,6 +125,12 @@ def redirecionar(destino: str) -> RedirectResponse:
 # --- modelos de página -------------------------------------------------------------
 
 
+def _com_codigo(texto: str | None) -> Markup:
+    """Escapa o texto e só então troca `trechos entre crases` por <code>."""
+    seguro = str(escape(texto or ""))
+    return Markup(re.sub(r"`([^`]+)`", r"<code>\1</code>", seguro))
+
+
 def _criar_templates(config: Config) -> Jinja2Templates:
     templates = Jinja2Templates(directory=str(AQUI / "templates"))
     fuso = ZoneInfo(config.fuso)
@@ -154,7 +162,10 @@ def _criar_templates(config: Config) -> Jinja2Templates:
         status_verificacao=lambda s: STATUS_VERIFICACAO.get(s, ("fila", s)),
         csrf=lambda request: token_csrf(request.session),
         quote=quote,
+        instituicao=config.instituicao_nome,
+        tem_logo=bool(config.instituicao_logo),
     )
+    ambiente.filters["codigo"] = _com_codigo
     return templates
 
 
@@ -218,6 +229,14 @@ def criar_app(config: Config | None = None, resolver=_resolver_dns) -> FastAPI:
         if nome not in RECURSOS_DO_PACOTE:
             raise HTTPException(status_code=404)
         return FileResponse(PACOTE / nome, media_type=RECURSOS_DO_PACOTE[nome])
+
+    @app.get("/marca/logo", include_in_schema=False)
+    def logo_instituicao():
+        if not config.instituicao_logo:
+            raise HTTPException(status_code=404)
+        tipos = {".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp"}
+        caminho = Path(config.instituicao_logo)
+        return FileResponse(caminho, media_type=tipos[caminho.suffix.lower()])
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon():

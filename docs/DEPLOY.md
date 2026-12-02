@@ -100,6 +100,8 @@ uv run radar-transparencia worker                 # em outro terminal
 | `INTERVALO_AGENDAMENTO_DIAS` | `7` | Dias entre verificações automáticas |
 | `INTERVALO_ENTRE_REQUISICOES` | `1` | Segundos entre páginas (mínimo 1) |
 | `FUSO` | `America/Sao_Paulo` | Fuso das datas na tela |
+| `INSTITUICAO_NOME` | vazio | Texto da barra azul do topo (ex.: nome do governo e do órgão) |
+| `INSTITUICAO_LOGO` | vazio | Caminho de um logo PNG, SVG ou WebP exibido no cabeçalho |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | IPs do proxy reverso confiáveis para `X-Forwarded-*` |
 | `SMTP_HOST`, `SMTP_PORTA`, `SMTP_USUARIO`, `SMTP_SENHA`, `SMTP_REMETENTE` | vazio | Aviso por e-mail de apontamento novo (opcional) |
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from datetime import timedelta
@@ -157,7 +158,12 @@ def test_cabecalhos_de_seguranca_e_sem_script_embutido(plataforma):
     app, _, _ = plataforma
     cliente = entrar(app, "ana@a.gov.br")
     cadastrar(cliente)
-    for caminho in ("/", "/unidades/nova", "/unidades/1", "/equipe", "/conta"):
+    rodar_worker(app.state.fabrica, app.state.config)
+    paginas = ("/", "/unidades", "/unidades/nova", "/unidades/1", "/unidades/1/apontamentos",
+               "/unidades/1/cartilha", "/unidades/1/historico", "/unidades/1/pendencias",
+               "/unidades/1/editar", "/verificacoes/1/imprimir", "/verificacoes/1/comparacao",
+               "/equipe", "/conta", "/como-funciona")
+    for caminho in paginas:
         r = cliente.get(caminho)
         assert r.status_code == 200, caminho
         assert "default-src 'none'" in r.headers["content-security-policy"]
@@ -229,9 +235,14 @@ def test_fluxo_completo_verificar_relatorio_e_comparar(plataforma):
 
     feita = rodar_worker(fabrica, config)
     assert feita.status == "concluida" and feita.total_apontamentos > 0
-    relatorio = cliente.get("/verificacoes/1")
-    assert "O que corrigir" in relatorio.text and 'id="c-4-1"' in relatorio.text
+    assert cliente.get("/verificacoes/1").headers["location"] == "/unidades/1/apontamentos"
+    relatorio = cliente.get("/unidades/1/apontamentos")
+    assert 'id="c-4-1"' in relatorio.text and 'data-item="c-7-1"' in relatorio.text
+    corpo = relatorio.text
+    assert corpo.index('data-item="c-4-1"') < corpo.index('data-item="c-7-1"')  # essencial antes
     assert "data-marcar" not in relatorio.text  # sem caixas "salvas no navegador"
+    impresso = cliente.get("/verificacoes/1/imprimir").text
+    assert 'id="c-4-1"' in impresso and 'id="c-7-1"' in impresso  # tudo aberto para imprimir
     dados = cliente.get("/verificacoes/1/dados.json")
     assert dados.headers["content-disposition"].startswith("attachment")
     assert dados.json()["criterios"]
@@ -252,12 +263,16 @@ def test_fluxo_completo_verificar_relatorio_e_comparar(plataforma):
     rodar_worker(fabrica, config, fetch_melhor)
     comparacao = cliente.get("/verificacoes/2/comparacao")
     assert comparacao.status_code == 200
-    resolvidos = comparacao.text.split("Resolvidos</h2>")[1].split("</section>")[0]
+    resolvidos = comparacao.text.split('id="resolvidos"')[1].split("</section>")[0]
     assert "7.1" in resolvidos
     painel = cliente.get("/")
-    assert "Unidade A" in painel.text and "Ver relatório" in painel.text
+    assert "Unidade A" in painel.text and 'id="tabela-unidades"' in painel.text
     unidade = cliente.get("/unidades/1")
-    assert "Apontamentos ao longo do tempo" in unidade.text
+    assert 'class="linha-tempo"' in unidade.text and 'class="rosca"' in unidade.text
+    # a verificação antiga continua acessível, marcada como histórica
+    antiga = cliente.get("/verificacoes/1")
+    assert antiga.headers["location"] == "/unidades/1/apontamentos?verificacao=1"
+    assert "Ir para a mais recente" in cliente.get(antiga.headers["location"]).text
 
 
 def test_nao_cria_duas_verificacoes_ao_mesmo_tempo(plataforma):
@@ -277,7 +292,7 @@ def test_pendencia_registrada_aparece_no_relatorio(plataforma):
              {"numero": "7.1", "justificativa": "Sistema novo <b>em implantação</b>",
               "previsao": "março de 2027"}, "/unidades/1/pendencias")
     assert r.status_code == 303
-    relatorio = cliente.get("/verificacoes/1").text
+    relatorio = cliente.get("/unidades/1/apontamentos?criterio=7.1").text
     assert "Pendência conhecida" in relatorio
     assert "Sistema novo &lt;b&gt;em implantação&lt;/b&gt;" in relatorio
     pagina = cliente.get("/unidades/1/pendencias").text
@@ -313,6 +328,40 @@ def test_unidade_excluida_durante_a_verificacao_nao_derruba_o_worker(plataforma)
     assert excluiu and cliente.get("/unidades/1").status_code == 404
 
 
+def test_conteudo_hostil_do_portal_e_escapado_em_todas_as_telas(plataforma):
+    """Textos do resultado vêm de portais de terceiros e não podem virar HTML."""
+    app, fabrica, config = plataforma
+    cliente = entrar(app, "ana@a.gov.br")
+    cadastrar(cliente, verificar=False)
+    hostil = '<img src=x onerror=alert(1)>'
+    dados = {
+        "nome": hostil, "sitio": SITE, "portal": SITE, "avaliado_em": "2026-12-02T10:00:00",
+        "matriz": "PETP 2026", "matriz_numero": 2, "invoker": False,
+        "resumo": {"pendente": 1},
+        "criterios": [{
+            "numero": "4.1", "rotulo": hostil, "classificacao": "essencial",
+            "situacao": "pendente", "problemas": [f"`{hostil}` e {hostil}"],
+            "alertas": [hostil],
+            "faltando": [{"item": hostil, "descricao": hostil, "url": "javascript:alert(1)"}],
+            "secoes": ["javascript:alert(1)", "https://ok.se.gov.br/x"],
+            "fundamentacao": hostil, "pagina_cartilha": 1,
+        }],
+        "paginas": {"javascript:alert(1)": hostil},
+    }
+    with sessao_de(fabrica) as sessao:
+        sessao.add(Verificacao(orgao_id=1, unidade_id=1, status="concluida",
+                               concluida_em=agora(), total_apontamentos=1,
+                               resultado=json.dumps(dados)))
+    for caminho in ("/", "/unidades/1", "/unidades/1/apontamentos", "/unidades/1/cartilha",
+                    "/unidades/1/historico", "/unidades/1/pendencias",
+                    "/verificacoes/1/imprimir", "/verificacoes/1/comparacao"):
+        html = cliente.get(caminho).text
+        assert "<img src=x" not in html, caminho
+        assert 'href="javascript:' not in html, caminho
+    apontamentos = cliente.get("/unidades/1/apontamentos").text
+    assert "<code>&lt;img src=x onerror=alert(1)&gt;</code>" in apontamentos
+
+
 # --- isolamento entre órgãos -------------------------------------------------------
 
 
@@ -326,8 +375,10 @@ def test_usuario_de_outro_orgao_recebe_404_em_tudo(plataforma):
 
     bia = entrar(app, "bia@b.gov.br")
     for caminho in ("/unidades/1", "/unidades/1/editar", "/unidades/1/pendencias",
-                    "/verificacoes/1", "/verificacoes/1/situacao", "/verificacoes/1/dados.json",
-                    "/verificacoes/1/comparacao"):
+                    "/unidades/1/apontamentos", "/unidades/1/cartilha", "/unidades/1/historico",
+                    "/unidades/1/apontamentos?verificacao=1", "/verificacoes/1",
+                    "/verificacoes/1/situacao", "/verificacoes/1/dados.json",
+                    "/verificacoes/1/comparacao", "/verificacoes/1/imprimir"):
         assert bia.get(caminho).status_code == 404, caminho
     for caminho in ("/unidades/1/verificar", "/unidades/1/excluir", "/pendencias/1/excluir",
                     "/unidades/1/editar", "/equipe/1/ativo"):

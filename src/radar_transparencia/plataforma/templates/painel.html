@@ -1,74 +1,56 @@
 {% extends "base.html" %}
-{% from "_macros.html" import status, variacao %}
-{% set secao = "painel" %}
+{% from "_macros.html" import icone, status, trilha %}
 {% block titulo %}Painel | {{ nome_produto }}{% endblock %}
 {% block conteudo %}
-<div class="cabecalho-pagina"><div class="largura">
-<div class="cabecalho-linha">
+{{ trilha([("Início", "")]) }}
+<div class="topo-pagina">
 <div>
-<p class="sobretitulo">{{ usuario.orgao.nome }}</p>
 <h1>Painel</h1>
-<p>Situação de cada unidade na última verificação contra a cartilha do PETP.</p>
+<p class="subtitulo">{{ usuario.orgao.nome }}: situação das unidades na última verificação contra a cartilha do PETP 2026.</p>
 </div>
-<a class="botao principal" href="/unidades/nova">Nova unidade</a>
+<div class="acoes"><a class="botao botao-primario" href="/unidades/nova">{{ icone("mais") }} Nova unidade</a></div>
 </div>
-<dl class="kpis">
-<div><dt>Unidades</dt><dd>{{ totais.unidades }}</dd></div>
-<div><dt>Apontamentos em aberto</dt><dd>{{ totais.apontamentos }}</dd></div>
-<div class="{{ 'destaca' if totais.novos }}"><dt>Novos desde a verificação anterior</dt><dd>{{ totais.novos }}</dd></div>
-<div><dt>Verificações em andamento</dt><dd>{{ totais.andamento }}</dd></div>
-</dl>
-</div></div>
 
-<div class="largura">
+<div class="indicadores">
+<a class="indicador" href="/unidades"><span class="indicador-icone">{{ icone("predio") }}</span><span><b>{{ totais.unidades }}</b><span>unidades acompanhadas</span></span></a>
+<div class="indicador {{ 'pendente' if totais.apontamentos else 'ok' }}"><span class="indicador-icone">{{ icone("alerta" if totais.apontamentos else "ok") }}</span><span><b>{{ totais.apontamentos }}</b><span>apontamentos em aberto</span></span></div>
+<div class="indicador {{ 'critico' if totais.essenciais else 'ok' }}"><span class="indicador-icone">{{ icone("escudo") }}</span><span><b>{{ totais.essenciais }}</b><span>essenciais com apontamento</span></span></div>
+<div class="indicador {{ 'pendente' if totais.novos else '' }}"><span class="indicador-icone">{{ icone("tendencia") }}</span><span><b>{{ totais.novos }}</b><span>novos desde a verificação anterior</span></span></div>
+</div>
+
 {% if not resumos %}
-<section class="estado-vazio">
-<h2>Nenhuma unidade cadastrada</h2>
-<p>Cadastre o site da sua unidade gestora para fazer a primeira verificação. Ela leva alguns minutos, porque o Radar espera um segundo entre as páginas para não sobrecarregar o portal.</p>
-<p><a class="botao principal" href="/unidades/nova">Cadastrar a primeira unidade</a></p>
+<section class="cartao vazio">
+{{ icone("predio") }}
+<h2>Comece cadastrando uma unidade</h2>
+<p>Informe o site da unidade gestora. O Radar visita as seções que o robô do TCE-SE avalia e mostra o que corrigir, por quê e como.</p>
+<a class="botao botao-primario" href="/unidades/nova">{{ icone("mais") }} Cadastrar a primeira unidade</a>
 </section>
 {% else %}
-<ul class="grade-unidades">
-{% for r in resumos %}
-{% set u = r.unidade %}
-<li class="cartao-unidade">
-<div class="cartao-unidade-topo">
-<h2><a href="/unidades/{{ u.id }}">{{ u.nome }}</a></h2>
-<span class="selo-matriz">Matriz {{ u.matriz }}</span>
-</div>
-<p class="endereco">{{ u.sitio }}</p>
-{% if r.andamento %}
-<p class="andamento">{{ status(r.andamento) }} <a href="/verificacoes/{{ r.andamento.id }}">Acompanhar</a></p>
-{% endif %}
-{% if r.ultima %}
-{% if r.ultima.total_apontamentos is not none %}
-<p class="numero-grande"><b>{{ r.ultima.total_apontamentos }}</b>
-<span>{{ "apontamento" if r.ultima.total_apontamentos == 1 else "apontamentos" }}</span>
-{{ variacao(r.variacao) }}</p>
-{% else %}
-<p class="numero-grande erro"><span>Última verificação não concluída</span></p>
-{% endif %}
-{% if r.novos %}
-<p class="novos"><b>{{ plural(r.novos | length, "apontamento novo", "apontamentos novos") }}:</b>
-{% for m in r.novos[:4] %}<a href="/verificacoes/{{ r.ultima.id }}#c-{{ m.numero | replace('.', '-') }}">{{ m.numero }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if r.novos | length > 4 %}…{% endif %}</p>
-{% endif %}
-<p class="meta-unidade">Verificada em {{ r.ultima.concluida_em | datahora }}
-{% if r.pendencias %} · {{ plural(r.pendencias, "pendência conhecida", "pendências conhecidas") }}{% endif %}</p>
-{% else %}
-<p class="numero-grande vazio"><span>Ainda não verificada</span></p>
-{% endif %}
-<div class="cartao-unidade-acoes">
-{% if r.ultima and r.ultima.resultado %}<a class="botao" href="/verificacoes/{{ r.ultima.id }}">Ver relatório</a>{% endif %}
-{% if not r.andamento %}
-<form method="post" action="/unidades/{{ u.id }}/verificar">
-<input type="hidden" name="csrf" value="{{ csrf(request) }}">
-<button type="submit" class="botao">Verificar agora</button>
-</form>
-{% endif %}
-</div>
-</li>
+<section class="cartao cartao-tabela" aria-labelledby="t-unidades">
+<div class="cartao-titulo"><h2 id="t-unidades">{{ icone("predio") }} Unidades</h2><a href="/unidades">Ver todas</a></div>
+{% include "_tabela_unidades.html" %}
+</section>
+<div class="grade grade-2">
+<section class="cartao" aria-labelledby="t-frequentes">
+<div class="cartao-titulo"><h2 id="t-frequentes">{{ icone("alerta") }} Critérios com mais apontamentos</h2></div>
+{% if frequentes %}
+<ul class="prioridades">
+{% for numero, dados in frequentes %}
+<li><div class="linha"><span class="numero">{{ numero }}</span><span><span class="titulo-item">{{ dados[0] }}</span></span><span class="tag tag-neutra">{{ plural(dados[1], "unidade", "unidades") }}</span></div></li>
 {% endfor %}
 </ul>
-{% endif %}
+{% else %}<p class="subtitulo">Nenhum apontamento na última verificação das unidades.</p>{% endif %}
+</section>
+<section class="cartao" aria-labelledby="t-atividade">
+<div class="cartao-titulo"><h2 id="t-atividade">{{ icone("relogio") }} Atividade recente</h2></div>
+{% if recentes %}
+<ul class="prioridades atividade">
+{% for v in recentes %}
+<li><a href="/verificacoes/{{ v.id }}"><span><span class="titulo-item">{{ v.unidade.nome }}</span><small>{{ (v.concluida_em or v.criada_em) | datahora }} · {{ "semanal" if v.origem == "agendada" else (v.solicitada_por.nome if v.solicitada_por else "manual") }}</small>{{ status(v) }}</span><span class="numero" title="Apontamentos">{{ v.total_apontamentos if v.total_apontamentos is not none else "–" }}</span></a></li>
+{% endfor %}
+</ul>
+{% else %}<p class="subtitulo">Nenhuma verificação ainda.</p>{% endif %}
+</section>
 </div>
+{% endif %}
 {% endblock %}

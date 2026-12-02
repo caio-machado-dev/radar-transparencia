@@ -30,6 +30,10 @@ class Config:
     smtp_senha: str = ""
     smtp_remetente: str = ""
     fuso: str = "America/Sao_Paulo"
+    # Identificação de quem instala (ex.: "Governo de Sergipe · Controladoria-Geral do Estado")
+    # e o caminho de um logo (PNG, SVG ou WebP) para o cabeçalho. Vazios no projeto aberto.
+    instituicao_nome: str = ""
+    instituicao_logo: str = ""
 
     @property
     def producao(self) -> bool:
@@ -67,6 +71,8 @@ def carregar_config(env: Mapping[str, str] | None = None) -> Config:
             smtp_senha=env.get("SMTP_SENHA", ""),
             smtp_remetente=env.get("SMTP_REMETENTE", ""),
             fuso=env.get("FUSO", padrao.fuso),
+            instituicao_nome=env.get("INSTITUICAO_NOME", "").strip(),
+            instituicao_logo=env.get("INSTITUICAO_LOGO", "").strip(),
         )
     except ValueError as exc:
         raise ConfiguracaoInvalida(f"Variável de ambiente com valor inválido: {exc}") from exc
@@ -89,6 +95,14 @@ def carregar_config(env: Mapping[str, str] | None = None) -> Config:
             "Em produção, defina SECRET_KEY com pelo menos 32 caracteres aleatórios "
             "(ex.: python -c \"import secrets; print(secrets.token_urlsafe(48))\")."
         )
+    if config.instituicao_logo:
+        from pathlib import Path
+
+        logo = Path(config.instituicao_logo)
+        if logo.suffix.lower() not in (".png", ".svg", ".webp") or not logo.is_file():
+            raise ConfiguracaoInvalida(
+                "INSTITUICAO_LOGO deve apontar para um arquivo .png, .svg ou .webp existente"
+            )
     if config.intervalo_agendamento_dias < 1:
         raise ConfiguracaoInvalida("INTERVALO_AGENDAMENTO_DIAS deve ser 1 ou mais")
     return config

@@ -1,53 +1,47 @@
 {% extends "base.html" %}
-{% set secao = "equipe" %}
+{% from "_macros.html" import icone, trilha %}
 {% block titulo %}Equipe | {{ nome_produto }}{% endblock %}
 {% block conteudo %}
-<div class="cabecalho-pagina"><div class="largura">
-<p class="trilha"><a href="/">Painel</a></p>
-<h1>Equipe</h1>
-<p>Quem tem acesso às unidades de {{ usuario.orgao.nome }}.</p>
-</div></div>
-<div class="largura">
+{{ trilha([("Início", "/"), ("Equipe", "")]) }}
+<div class="topo-pagina"><div><h1>Equipe</h1><p class="subtitulo">Quem tem acesso às unidades de {{ usuario.orgao.nome }}.</p></div></div>
 {% if provisoria %}
-<div class="aviso aviso-atencao senha-provisoria" role="alert">
+<div class="alerta alerta-atencao senha-provisoria" role="alert">{{ icone("alerta") }}<div>
 <p><b>Senha provisória de {{ provisoria.email }}:</b> <code>{{ provisoria.senha }}</code></p>
-<p>Envie por um canal seguro. Ela aparece só agora, e a pessoa precisa trocá-la no primeiro acesso.</p>
-</div>
+<p>Envie por um canal seguro. Ela aparece só agora, e a pessoa precisa trocá-la no primeiro acesso.</p></div></div>
 {% endif %}
-<div class="grade-2 grade-lateral">
-<section class="painel-bloco">
-<h2>Pessoas <small>{{ membros | length }}</small></h2>
-<div class="tabela-rolagem"><table class="tabela">
-<thead><tr><th scope="col">Nome</th><th scope="col">Papel</th><th scope="col">Último acesso</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+<div class="grade grade-principal">
+<section class="cartao cartao-tabela" aria-labelledby="t-pessoas">
+<div class="cartao-titulo"><h2 id="t-pessoas">{{ icone("equipe") }} Pessoas ({{ membros | length }})</h2></div>
+<div class="tabela-envolta"><table class="tabela">
+<thead><tr><th scope="col">Nome</th><th scope="col" class="ocultar-celular">Papel</th><th scope="col" class="ocultar-celular">Último acesso</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
 <tbody>
 {% for m in membros %}
 <tr class="{{ 'inativo' if not m.ativo }}">
-<td><b>{{ m.nome }}</b><br><small>{{ m.email }}</small>{% if not m.ativo %} <span class="selo selo-fora">Desativado</span>{% endif %}{% if m.trocar_senha %} <span class="selo selo-pendente">Senha provisória</span>{% endif %}</td>
-<td>{{ "Administrador" if m.admin else "Membro" }}</td>
-<td>{{ m.ultimo_acesso | datahora if m.ultimo_acesso else "Nunca" }}</td>
-<td class="acao-linha">
+<td><b>{{ m.nome }}</b><small>{{ m.email }}</small>
+{% if not m.ativo %}<span class="tag tag-fora">Desativado</span>{% endif %}{% if m.trocar_senha %}<span class="tag tag-pendente">Senha provisória</span>{% endif %}</td>
+<td class="ocultar-celular">{{ "Administrador" if m.admin else "Membro" }}</td>
+<td class="ocultar-celular">{{ m.ultimo_acesso | datahora if m.ultimo_acesso else "Nunca" }}</td>
+<td class="direita">
 {% if m.id != usuario.id %}
-<form method="post" action="/equipe/{{ m.id }}/senha" data-confirmar="Gerar uma senha provisória nova para {{ m.nome }}?">
-<input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao pequeno">Nova senha</button></form>
-<form method="post" action="/equipe/{{ m.id }}/ativo">
-<input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao pequeno">{{ "Reativar" if not m.ativo else "Desativar" }}</button></form>
-{% else %}<small>Você</small>{% endif %}
-</td>
-</tr>
+<form method="post" action="/equipe/{{ m.id }}/senha" data-confirmar="Gerar uma senha provisória nova para {{ m.nome }}?"><input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao botao-pequeno botao-discreto">Nova senha</button></form>
+<form method="post" action="/equipe/{{ m.id }}/ativo"><input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao botao-pequeno">{{ "Reativar" if not m.ativo else "Desativar" }}</button></form>
+{% else %}<span class="tag tag-neutra">Você</span>{% endif %}
+</td></tr>
 {% endfor %}
 </tbody></table></div>
 </section>
-<section class="painel-bloco">
-<h2>Adicionar pessoa</h2>
+<section class="cartao" aria-labelledby="t-adicionar">
+<div class="cartao-titulo"><h2 id="t-adicionar">{{ icone("mais") }} Adicionar pessoa</h2></div>
 <form method="post" action="/equipe" class="formulario">
 <input type="hidden" name="csrf" value="{{ csrf(request) }}">
 <label class="campo">Nome<input type="text" name="nome" required maxlength="200"></label>
 <label class="campo">E-mail<input type="email" name="email" required maxlength="254"></label>
-<label class="campo">Papel
-<select name="papel"><option value="membro">Membro: vê e verifica as unidades</option><option value="admin">Administrador: também gerencia a equipe e exclui unidades</option></select></label>
-<button type="submit" class="botao principal">Adicionar e gerar senha</button>
+<fieldset class="campo"><legend>Papel</legend>
+<label class="opcao"><input type="radio" name="papel" value="membro" checked><span><b>Membro</b><small>Vê, verifica e registra pendências</small></span></label>
+<label class="opcao"><input type="radio" name="papel" value="admin"><span><b>Administrador</b><small>Também gerencia a equipe e exclui unidades</small></span></label>
+</fieldset>
+<button type="submit" class="botao botao-primario">Adicionar e gerar senha</button>
 </form>
 </section>
-</div>
 </div>
 {% endblock %}

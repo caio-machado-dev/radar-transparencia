@@ -22,7 +22,9 @@ from radar_transparencia.plataforma.app import (
     pagina,
     redirecionar,
 )
+from radar_transparencia.plataforma.apresentacao import ORDEM_EXIBICAO, SITUACOES, montar_visao
 from radar_transparencia.plataforma.db import agora
+from radar_transparencia.plataforma.graficos import barra_empilhada, linha_do_tempo, rosca
 from radar_transparencia.plataforma.modelos import ADMIN, ERRO, MEMBRO, Unidade, Usuario
 from radar_transparencia.plataforma.seguranca import (
     HASH_FICTICIO,
@@ -136,7 +138,7 @@ def conta(
     return redirecionar("/")
 
 
-# --- painel --------------------------------------------------------------------------
+# --- painel e unidades ---------------------------------------------------------------
 
 
 def _resumo_unidade(sessao, unidade: Unidade) -> dict:
@@ -150,6 +152,13 @@ def _resumo_unidade(sessao, unidade: Unidade) -> dict:
     if ultima and anterior and None not in (ultima.total_apontamentos,
                                             anterior.total_apontamentos):
         variacao = ultima.total_apontamentos - anterior.total_apontamentos
+    resumo = (ultima.dados or {}).get("resumo") or {} if ultima else {}
+    essenciais = 0
+    if ultima and ultima.dados:
+        essenciais = sum(
+            1 for c in ultima.dados.get("criterios") or []
+            if c.get("classificacao") == "essencial" and c.get("situacao") in servicos.PROBLEMAS
+        )
     return {
         "unidade": unidade,
         "ultima": ultima,
@@ -157,23 +166,55 @@ def _resumo_unidade(sessao, unidade: Unidade) -> dict:
         "novos": novos,
         "variacao": variacao,
         "pendencias": len(unidade.pendencias),
+        "essenciais": essenciais,
+        "barra": barra_empilhada(
+            [("critico", resumo.get("sem_secao", 0)), ("pendente", resumo.get("pendente", 0)),
+             ("conferir", resumo.get("conferir", 0)), ("ok", resumo.get("atende", 0)),
+             ("fora", resumo.get("fora_da_matriz", 0))],
+            f"{resumo.get('atende', 0)} sem apontamento, "
+            f"{(ultima.total_apontamentos or 0) if ultima else 0} com apontamento",
+        ) if resumo else "",
     }
+
+
+def _resumos(sessao, usuario):
+    unidades = servicos.unidades_do_orgao(sessao, usuario.orgao_id)
+    return [_resumo_unidade(sessao, u) for u in unidades]
 
 
 @rotas.get("/")
 def painel(request: Request, sessao: SessaoDB, usuario: UsuarioAtual):
-    unidades = servicos.unidades_do_orgao(sessao, usuario.orgao_id)
-    resumos = [_resumo_unidade(sessao, u) for u in unidades]
+    resumos = _resumos(sessao, usuario)
     totais = {
         "unidades": len(resumos),
         "apontamentos": sum((r["ultima"].total_apontamentos or 0) for r in resumos if r["ultima"]),
+        "essenciais": sum(r["essenciais"] for r in resumos),
         "novos": sum(len(r["novos"]) for r in resumos),
         "andamento": sum(1 for r in resumos if r["andamento"]),
     }
-    return pagina(request, "painel.html", usuario=usuario, resumos=resumos, totais=totais)
+    # critérios com apontamento em mais unidades (na última verificação de cada uma)
+    frequencia: dict[str, list] = {}
+    for r in resumos:
+        if r["ultima"] and r["ultima"].dados:
+            for c in r["ultima"].dados.get("criterios") or []:
+                if c.get("situacao") in servicos.PROBLEMAS:
+                    frequencia.setdefault(c["numero"], [c.get("rotulo") or "", 0])[1] += 1
+    frequentes = sorted(frequencia.items(), key=lambda x: (-x[1][1], x[0]))[:6]
+    recentes = servicos.atividade_recente(sessao, usuario.orgao_id, limite=8)
+    return pagina(request, "painel.html", usuario=usuario, resumos=resumos, totais=totais,
+                  frequentes=frequentes, recentes=recentes, secao="painel")
 
 
-# --- unidades ------------------------------------------------------------------------
+@rotas.get("/unidades")
+def unidades(request: Request, sessao: SessaoDB, usuario: UsuarioAtual):
+    return pagina(request, "unidades.html", usuario=usuario, resumos=_resumos(sessao, usuario),
+                  secao="unidades")
+
+
+@rotas.get("/como-funciona")
+def como_funciona(request: Request, usuario: UsuarioAtual):
+    return pagina(request, "como_funciona.html", usuario=usuario, secao="ajuda",
+                  situacoes=SITUACOES)
 
 
 def _validar_unidade(request: Request, nome: str, sitio: str, portal: str, matriz: str):
@@ -195,10 +236,16 @@ def _validar_unidade(request: Request, nome: str, sitio: str, portal: str, matri
     return erros
 
 
+def _formulario(request, usuario, unidade, valores, erros, status_code=200):
+    return pagina(request, "unidade_form.html", status_code=status_code, usuario=usuario,
+                  unidade=unidade, valores=valores, erros=erros,
+                  dominios=request.app.state.config.dominios_permitidos,
+                  secao="nova" if unidade is None else "unidades")
+
+
 @rotas.get("/unidades/nova")
 def unidade_nova_form(request: Request, usuario: UsuarioAtual):
-    return pagina(request, "unidade_form.html", usuario=usuario, unidade=None, valores={},
-                  erros={}, dominios=request.app.state.config.dominios_permitidos)
+    return _formulario(request, usuario, None, {}, {})
 
 
 @rotas.post("/unidades/nova", dependencies=[Csrf])
@@ -217,9 +264,7 @@ def unidade_nova(
                "matriz": matriz, "agendada": bool(agendada)}
     erros = _validar_unidade(request, nome, sitio, portal, matriz)
     if erros:
-        return pagina(request, "unidade_form.html", status_code=400, usuario=usuario,
-                      unidade=None, valores=valores, erros=erros,
-                      dominios=request.app.state.config.dominios_permitidos)
+        return _formulario(request, usuario, None, valores, erros, 400)
     unidade = Unidade(orgao_id=usuario.orgao_id, nome=nome.strip(), sitio=sitio.strip(),
                       portal=portal.strip(), matriz=int(matriz), agendada=bool(agendada))
     sessao.add(unidade)
@@ -232,46 +277,116 @@ def unidade_nova(
     return redirecionar(f"/unidades/{unidade.id}")
 
 
-def _pontos_do_grafico(verificacoes) -> dict | None:
-    """Coordenadas da linha do tempo de apontamentos (SVG), da mais antiga à mais recente."""
-    serie = [v for v in reversed(verificacoes) if v.total_apontamentos is not None]
-    if len(serie) < 2:
-        return None
-    largura, altura, margem = 600, 160, 24
-    maximo = max(max(v.total_apontamentos for v in serie), 1)
-    passo = (largura - 2 * margem) / (len(serie) - 1)
-    pontos = []
-    for i, v in enumerate(serie):
-        x = margem + i * passo
-        y = altura - margem - (v.total_apontamentos / maximo) * (altura - 2 * margem)
-        pontos.append({"x": round(x, 1), "y": round(y, 1), "v": v})
+ABAS = (
+    ("visao", "Visão geral", "painel", ""),
+    ("apontamentos", "Apontamentos", "lista", "/apontamentos"),
+    ("cartilha", "Mapa da cartilha", "mapa", "/cartilha"),
+    ("historico", "Histórico", "historico", "/historico"),
+    ("pendencias", "Pendências", "marcador", "/pendencias"),
+)
+
+
+def _contexto_unidade(sessao, usuario, unidade_id: int, verificacao_id: int | None, aba: str):
+    unidade = servicos.unidade_do_orgao(sessao, usuario.orgao_id, unidade_id)
+    if unidade is None:
+        raise _404()
+    feitas = servicos.concluidas(sessao, unidade.id)
+    mais_recente = feitas[0] if feitas else None
+    atual = mais_recente
+    if verificacao_id is not None:
+        atual = servicos.verificacao_do_orgao(sessao, usuario.orgao_id, verificacao_id)
+        if atual is None or atual.unidade_id != unidade.id or not atual.resultado:
+            raise _404()
+    pendencias = servicos.pendencias_da_unidade(sessao, unidade.id)
+    visao = None
+    if atual and atual.dados:
+        visao = montar_visao(atual.dados, _matriz(), servicos.pendencias_para_plano(pendencias))
+    anterior = servicos.anterior_a(sessao, atual) if atual else None
+    comparacao = None
+    if anterior and atual and atual.dados:
+        comparacao = servicos.comparar(anterior.dados, atual.dados)
+    historica = bool(atual and mais_recente and atual.id != mais_recente.id)
+    sufixo = f"?verificacao={atual.id}" if historica else ""
+    abas = [
+        {"chave": chave, "texto": texto, "icone": ic,
+         "link": f"/unidades/{unidade.id}{caminho}{sufixo if chave != 'pendencias' else ''}"}
+        for chave, texto, ic, caminho in ABAS
+    ]
     return {
-        "largura": largura,
-        "altura": altura,
-        "linha": " ".join(f"{p['x']},{p['y']}" for p in pontos),
-        "pontos": pontos,
-        "maximo": maximo,
-        "base": altura - margem,
+        "unidade": unidade,
+        "atual": atual,
+        "mais_recente": mais_recente,
+        "historica": historica,
+        "visao": visao,
+        "anterior": anterior,
+        "comparacao": comparacao,
+        "andamento": servicos.em_andamento(sessao, unidade.id),
+        "pendencias": pendencias,
+        "abas": abas,
+        "aba": aba,
+        "secao": "unidades",
     }
 
 
 @rotas.get("/unidades/{unidade_id}")
-def unidade_detalhe(request: Request, sessao: SessaoDB, usuario: UsuarioAtual, unidade_id: int):
-    unidade = servicos.unidade_do_orgao(sessao, usuario.orgao_id, unidade_id) or None
-    if unidade is None:
-        raise _404()
-    historico = servicos.verificacoes_da_unidade(sessao, unidade)
-    feitas = servicos.concluidas(sessao, unidade.id)
-    ultima = feitas[0] if feitas else None
-    comparacao = None
-    if len(feitas) > 1 and feitas[0].dados and feitas[1].dados:
-        comparacao = servicos.comparar(feitas[1].dados, feitas[0].dados)
-    return pagina(
-        request, "unidade.html", usuario=usuario, unidade=unidade, historico=historico,
-        ultima=ultima, comparacao=comparacao, grafico=_pontos_do_grafico(feitas),
-        andamento=servicos.em_andamento(sessao, unidade.id),
-        pendencias=servicos.pendencias_da_unidade(sessao, unidade.id),
-    )
+def unidade_visao(request: Request, sessao: SessaoDB, usuario: UsuarioAtual, unidade_id: int,
+                  verificacao: int | None = None):
+    ctx = _contexto_unidade(sessao, usuario, unidade_id, verificacao, "visao")
+    grafico = None
+    if ctx["visao"]:
+        v = ctx["visao"]
+        grafico = rosca(
+            [(SITUACOES[s][0], v.contagem[s], SITUACOES[s][1]) for s in ORDEM_EXIBICAO],
+            str(v.total_apontamentos), "apontamentos",
+        )
+    serie = list(reversed([x for x in servicos.concluidas(sessao, unidade_id, limite=12)
+                           if x.total_apontamentos is not None]))
+    linha = linha_do_tempo([(_data_curta(request, x.concluida_em), x.total_apontamentos,
+                             f"/verificacoes/{x.id}") for x in serie])
+    return pagina(request, "unidade_visao.html", usuario=usuario, rosca=grafico,
+                  linha=linha, situacoes=SITUACOES, ordem=ORDEM_EXIBICAO, **ctx)
+
+
+@rotas.get("/unidades/{unidade_id}/apontamentos")
+def unidade_apontamentos(request: Request, sessao: SessaoDB, usuario: UsuarioAtual,
+                         unidade_id: int, verificacao: int | None = None, ver: str = "",
+                         criterio: str = ""):
+    ctx = _contexto_unidade(sessao, usuario, unidade_id, verificacao, "apontamentos")
+    itens = []
+    if ctx["visao"]:
+        v = ctx["visao"]
+        filtros = {"novos": v.novos, "conhecidos": v.conhecidos,
+                   "essenciais": [i for i in v.apontamentos if i.classificacao == "essencial"],
+                   "todos": v.itens}
+        itens = filtros.get(ver, v.apontamentos)
+    selecionado = next((i for i in itens if i.numero == criterio), itens[0] if itens else None)
+    return pagina(request, "unidade_apontamentos.html", usuario=usuario, itens=itens,
+                  ver=ver or "abertos", selecionado=selecionado, **ctx)
+
+
+@rotas.get("/unidades/{unidade_id}/cartilha")
+def unidade_cartilha(request: Request, sessao: SessaoDB, usuario: UsuarioAtual,
+                     unidade_id: int, verificacao: int | None = None):
+    ctx = _contexto_unidade(sessao, usuario, unidade_id, verificacao, "cartilha")
+    return pagina(request, "unidade_cartilha.html", usuario=usuario, situacoes=SITUACOES,
+                  ordem=ORDEM_EXIBICAO, **ctx)
+
+
+@rotas.get("/unidades/{unidade_id}/historico")
+def unidade_historico(request: Request, sessao: SessaoDB, usuario: UsuarioAtual,
+                      unidade_id: int, verificacao: int | None = None):
+    ctx = _contexto_unidade(sessao, usuario, unidade_id, verificacao, "historico")
+    historico = servicos.verificacoes_da_unidade(sessao, ctx["unidade"])
+    serie = list(reversed([x for x in servicos.concluidas(sessao, unidade_id, limite=20)
+                           if x.total_apontamentos is not None]))
+    linha = linha_do_tempo([(_data_curta(request, x.concluida_em), x.total_apontamentos,
+                             f"/verificacoes/{x.id}") for x in serie])
+    return pagina(request, "unidade_historico.html", usuario=usuario, historico=historico,
+                  linha=linha, **ctx)
+
+
+def _data_curta(request: Request, valor) -> str:
+    return request.app.state.templates.env.filters["datahora"](valor, "%d/%m")
 
 
 @rotas.get("/unidades/{unidade_id}/editar")
@@ -282,9 +397,7 @@ def unidade_editar_form(request: Request, sessao: SessaoDB, usuario: UsuarioAtua
         raise _404()
     valores = {"nome": unidade.nome, "sitio": unidade.sitio, "portal": unidade.portal,
                "matriz": str(unidade.matriz), "agendada": unidade.agendada}
-    return pagina(request, "unidade_form.html", usuario=usuario, unidade=unidade,
-                  valores=valores, erros={},
-                  dominios=request.app.state.config.dominios_permitidos)
+    return _formulario(request, usuario, unidade, valores, {})
 
 
 @rotas.post("/unidades/{unidade_id}/editar", dependencies=[Csrf])
@@ -306,9 +419,7 @@ def unidade_editar(
                "matriz": matriz, "agendada": bool(agendada)}
     erros = _validar_unidade(request, nome, sitio, portal, matriz)
     if erros:
-        return pagina(request, "unidade_form.html", status_code=400, usuario=usuario,
-                      unidade=unidade, valores=valores, erros=erros,
-                      dominios=request.app.state.config.dominios_permitidos)
+        return _formulario(request, usuario, unidade, valores, erros, 400)
     unidade.nome, unidade.sitio, unidade.portal = nome.strip(), sitio.strip(), portal.strip()
     unidade.matriz, unidade.agendada = int(matriz), bool(agendada)
     avisar(request, "Dados da unidade atualizados.")
@@ -323,7 +434,7 @@ def unidade_excluir(request: Request, sessao: SessaoDB, admin: Admin, unidade_id
     nome = unidade.nome
     sessao.delete(unidade)
     avisar(request, f"Unidade {nome} excluída, com o histórico e as pendências.")
-    return redirecionar("/")
+    return redirecionar("/unidades")
 
 
 @rotas.post("/unidades/{unidade_id}/verificar", dependencies=[Csrf])
@@ -355,29 +466,11 @@ def verificacao_detalhe(request: Request, sessao: SessaoDB, usuario: UsuarioAtua
     unidade = verificacao.unidade
     if verificacao.em_andamento or verificacao.status == ERRO or not verificacao.dados:
         return pagina(request, "aguardando.html", usuario=usuario, verificacao=verificacao,
-                      unidade=unidade)
-    pendencias = servicos.pendencias_para_plano(
-        servicos.pendencias_da_unidade(sessao, unidade.id)
-    )
-    dados = aplicar_pendencias(verificacao.dados, pendencias)
-    opcoes = Opcoes(
-        link_json=f"/verificacoes/{verificacao.id}/dados.json",
-        marcacoes_locais=False,
-        link_pendencias=f"/unidades/{unidade.id}/pendencias",
-        com_capa=False,
-    )
-    # plano_corpo escapa todo texto vindo do portal; por isso pode ir como Markup.
-    corpo = Markup(plano_corpo(dados, _matriz(), opcoes))
-    anterior = servicos.anterior_a(sessao, verificacao)
-    comparacao = servicos.comparar(anterior.dados, verificacao.dados) if anterior else None
-    mais_recente = servicos.concluidas(sessao, unidade.id, limite=1)
-    return pagina(
-        request, "verificacao.html", usuario=usuario, verificacao=verificacao, unidade=unidade,
-        dados=dados, corpo=corpo, anterior=anterior, comparacao=comparacao,
-        aviso_petp=AVISO_PETP,
-        desatualizada=bool(mais_recente and mais_recente[0].id != verificacao.id),
-        contagem=dados.get("resumo") or {},
-    )
+                      unidade=unidade, secao="unidades")
+    recentes = servicos.concluidas(sessao, unidade.id, limite=1)
+    if recentes and recentes[0].id == verificacao.id:
+        return redirecionar(f"/unidades/{unidade.id}/apontamentos")
+    return redirecionar(f"/unidades/{unidade.id}/apontamentos?verificacao={verificacao.id}")
 
 
 @rotas.get("/verificacoes/{verificacao_id}/situacao")
@@ -400,17 +493,35 @@ def verificacao_dados(sessao: SessaoDB, usuario: UsuarioAtual, verificacao_id: i
     )
 
 
+@rotas.get("/verificacoes/{verificacao_id}/imprimir")
+def verificacao_imprimir(request: Request, sessao: SessaoDB, usuario: UsuarioAtual,
+                         verificacao_id: int):
+    """Relatório completo, todos os critérios abertos, para imprimir ou salvar em PDF."""
+    verificacao = _verificacao(sessao, usuario, verificacao_id)
+    if not verificacao.dados:
+        raise _404()
+    unidade = verificacao.unidade
+    pendencias = servicos.pendencias_para_plano(servicos.pendencias_da_unidade(sessao, unidade.id))
+    dados = aplicar_pendencias(verificacao.dados, pendencias)
+    opcoes = Opcoes(link_json=f"/verificacoes/{verificacao.id}/dados.json",
+                    marcacoes_locais=False, com_capa=True)
+    corpo = Markup(plano_corpo(dados, _matriz(), opcoes))  # plano_corpo já escapa tudo
+    return pagina(request, "imprimir.html", usuario=None, corpo=corpo, unidade=unidade,
+                  verificacao=verificacao, aviso_petp=AVISO_PETP)
+
+
 @rotas.get("/verificacoes/{verificacao_id}/comparacao")
 def verificacao_comparacao(request: Request, sessao: SessaoDB, usuario: UsuarioAtual,
                            verificacao_id: int):
     verificacao = _verificacao(sessao, usuario, verificacao_id)
     if not verificacao.dados:
         raise _404()
-    anterior = servicos.anterior_a(sessao, verificacao)
-    comparacao = servicos.comparar(anterior.dados if anterior else None, verificacao.dados)
-    return pagina(request, "comparacao.html", usuario=usuario, verificacao=verificacao,
-                  anterior=anterior, comparacao=comparacao, unidade=verificacao.unidade,
-                  classificacoes=CLASSIFICACOES)
+    ctx = _contexto_unidade(sessao, usuario, verificacao.unidade_id, verificacao.id, "historico")
+    comparacao = servicos.comparar(ctx["anterior"].dados if ctx["anterior"] else None,
+                                   verificacao.dados)
+    ctx["comparacao"] = comparacao
+    return pagina(request, "comparacao.html", usuario=usuario, classificacoes=CLASSIFICACOES,
+                  situacoes=SITUACOES, **ctx)
 
 
 # --- pendências ----------------------------------------------------------------------
@@ -419,19 +530,16 @@ def verificacao_comparacao(request: Request, sessao: SessaoDB, usuario: UsuarioA
 @rotas.get("/unidades/{unidade_id}/pendencias")
 def pendencias(request: Request, sessao: SessaoDB, usuario: UsuarioAtual, unidade_id: int,
                numero: str = ""):
-    unidade = servicos.unidade_do_orgao(sessao, usuario.orgao_id, unidade_id)
-    if unidade is None:
-        raise _404()
-    itens = servicos.pendencias_da_unidade(sessao, unidade.id)
-    feitas = servicos.concluidas(sessao, unidade.id, limite=1)
+    ctx = _contexto_unidade(sessao, usuario, unidade_id, None, "pendencias")
     situacoes = {}
-    if feitas and feitas[0].dados:
-        situacoes = {c["numero"]: c.get("situacao") for c in feitas[0].dados["criterios"]}
+    if ctx["visao"]:
+        situacoes = {i.numero: i for i in ctx["visao"].itens}
+    unidade = ctx["unidade"]
     criterios = [c for c in _matriz().criterios if not c.matriz or c.matriz == unidade.matriz]
-    existentes = {p.numero: p for p in itens}
-    return pagina(request, "pendencias.html", usuario=usuario, unidade=unidade, itens=itens,
-                  criterios=criterios, situacoes=situacoes, numero=numero,
-                  selecionada=existentes.get(numero), erro="")
+    existentes = {p.numero: p for p in ctx["pendencias"]}
+    return pagina(request, "unidade_pendencias.html", usuario=usuario, criterios=criterios,
+                  itens_situacao=situacoes, numero=numero,
+                  selecionada=existentes.get(numero), **ctx)
 
 
 @rotas.post("/unidades/{unidade_id}/pendencias", dependencies=[Csrf])

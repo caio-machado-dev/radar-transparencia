@@ -142,6 +142,73 @@ def _exemplo(faltando: list[dict], schema: str) -> str:
     return "\n".join(linhas)
 
 
+# --- dados de cada critério (fonte única para o HTML e para a plataforma) ------
+
+
+def guia_criterio(
+    c: dict, criterio: CriterioPETP | None, matriz: Matriz | None, fonte: str = ""
+) -> dict:
+    """O que a tela precisa saber de um critério: orientação, o que publicar, prazos,
+    exemplo de marcação e onde está na cartilha. Textos crus: quem exibe faz o escape."""
+    faltando, vistos = [], set()
+    for f in c.get("faltando") or []:
+        chave = (f.get("item"), f.get("url"))
+        if chave in vistos:
+            continue
+        vistos.add(chave)
+        faltando.append(
+            {
+                "descricao": f.get("descricao") or "",
+                "item": f.get("item") or "",
+                "grupo": f.get("grupo") or "",
+                "url": f.get("url") or "",
+            }
+        )
+    extras = []
+    if criterio:
+        if criterio.filtro_minimo:
+            extras.append(f"Filtro mínimo exigido: {criterio.filtro_minimo}.")
+        if criterio.atualidade_dias:
+            extras.append(
+                f"Atualidade: a informação mais recente pode ter no máximo "
+                f"{criterio.atualidade_dias} dias, com a data da última atualização na página."
+            )
+        elif criterio.atualidade:
+            extras.append(f"Atualidade: {criterio.atualidade}")
+        if "série histórica" in criterio.itens_verificacao:
+            extras.append("Série histórica: manter os 3 exercícios anteriores ao da consulta.")
+        if "gravação de relatórios" in criterio.itens_verificacao:
+            extras.append(
+                "Gravação: permitir baixar o resultado em formato editável (CSV, XLSX, ODS, JSON "
+                "ou similar), além do PDF se quiser."
+            )
+        if len(criterio.itens_verificacao) > 1:
+            extras.append(NAO_OCORRENCIA)
+    exemplo = ""
+    dimensao_nome = ""
+    if matriz and criterio and criterio.dimensao in matriz.dimensoes:
+        dimensao_nome = matriz.dimensoes[criterio.dimensao].nome
+        if faltando:
+            exemplo = _exemplo(faltando, matriz.dimensoes[criterio.dimensao].schema)
+    pagina_cartilha = c.get("pagina_cartilha") or (criterio.pagina if criterio else 0)
+    link = f"{fonte}#page={pagina_cartilha}" if pagina_cartilha and seguro(fonte) else ""
+    return {
+        "pergunta": criterio.pergunta if criterio else "",
+        "orientacao": criterio.orientacao if criterio else "",
+        "secoes": [u for u in c.get("secoes") or [] if seguro(u)],
+        "faltando": faltando,
+        "tem_alternativas": any(f["grupo"] for f in faltando),
+        "extras": extras,
+        "exemplo": exemplo,
+        "base_legal": (c.get("fundamentacao") or "").rstrip(" .,;"),
+        "itens": ", ".join(criterio.itens_verificacao) if criterio else "",
+        "pagina_cartilha": pagina_cartilha,
+        "link_cartilha": link,
+        "dimensao": criterio.dimensao if criterio else _numero(c.get("numero", "0"))[0],
+        "dimensao_nome": dimensao_nome,
+    }
+
+
 # --- partes da página ---------------------------------------------------------
 
 
@@ -276,61 +343,36 @@ def _mapa(criterios: list[dict], matriz: Matriz | None) -> str:
 </section>"""
 
 
-def _como_corrigir(c: dict, criterio: CriterioPETP | None, opcoes: Opcoes) -> str:
+def _como_corrigir(c: dict, guia: dict, opcoes: Opcoes) -> str:
     passos = []
-    if criterio and criterio.orientacao:
-        passos.append(f"<p>{escape(criterio.orientacao)}</p>")
-    secoes = c.get("secoes") or []
-    if secoes:
-        links = ", ".join(ancora(u, u) for u in secoes)
+    if guia["orientacao"]:
+        passos.append(f"<p>{escape(guia['orientacao'])}</p>")
+    if guia["secoes"]:
+        links = ", ".join(ancora(u, u) for u in guia["secoes"])
         passos.append(f'<p class="secao-esperada">Seção esperada: {links}</p>')
-    faltando = c.get("faltando") or []
-    if faltando:
-        itens, vistos = [], set()
-        for f in faltando:
-            chave = (f.get("item"), f.get("url"))
-            if chave in vistos:
-                continue
-            vistos.add(chave)
-            grupo = f" (alternativa {escape(f['grupo'])})" if f.get("grupo") else ""
+    if guia["faltando"]:
+        itens = []
+        for f in guia["faltando"]:
+            grupo = f" (alternativa {escape(f['grupo'])})" if f["grupo"] else ""
             texto = (
-                f"<span>{escape(f.get('descricao') or '')}{grupo} "
-                f"<code>{escape(f.get('item') or '')}</code></span>"
+                f"<span>{escape(f['descricao'])}{grupo} <code>{escape(f['item'])}</code></span>"
             )
             if opcoes.marcacoes_locais:
-                marca = escape(f"{c['numero']}:{f.get('item')}:{f.get('url')}")
+                marca = escape(f"{c['numero']}:{f['item']}:{f['url']}")
                 texto = f'<label><input type="checkbox" data-marcar="{marca}">{texto}</label>'
             itens.append(f"<li>{texto}</li>")
         aviso = ""
-        if any(f.get("grupo") for f in faltando):
+        if guia["tem_alternativas"]:
             aviso = '<p class="nota">Basta uma das alternativas completa.</p>'
         passos.append(
             f'<p class="rotulo-lista">Publique e marque:</p><ul class="checklist">'
             f'{"".join(itens)}</ul>{aviso}'
         )
-    extras = []
-    if criterio:
-        if criterio.filtro_minimo:
-            extras.append(f"Filtro mínimo exigido: {criterio.filtro_minimo}.")
-        if criterio.atualidade_dias:
-            extras.append(
-                f"Atualidade: a informação mais recente pode ter no máximo "
-                f"{criterio.atualidade_dias} dias, com a data da última atualização na página."
-            )
-        elif criterio.atualidade:
-            extras.append(f"Atualidade: {criterio.atualidade}")
-        if "série histórica" in criterio.itens_verificacao:
-            extras.append("Série histórica: manter os 3 exercícios anteriores ao da consulta.")
-        if "gravação de relatórios" in criterio.itens_verificacao:
-            extras.append(
-                "Gravação: permitir baixar o resultado em formato editável (CSV, XLSX, ODS, JSON "
-                "ou similar), além do PDF se quiser."
-            )
-        if len(criterio.itens_verificacao) > 1:
-            extras.append(NAO_OCORRENCIA)
-    if extras:
+    if guia["extras"]:
         passos.append(
-            '<ul class="extras">' + "".join(f"<li>{escape(e)}</li>" for e in extras) + "</ul>"
+            '<ul class="extras">'
+            + "".join(f"<li>{escape(e)}</li>" for e in guia["extras"])
+            + "</ul>"
         )
     return "".join(passos) or "<p>Veja a orientação da cartilha.</p>"
 
@@ -346,7 +388,8 @@ def _cartao(
     pendencia = c.get("pendencia")
     if pendencia:
         selos += _selo("conhecida", "Pendência conhecida")
-    pergunta = f'<p class="pergunta">{escape(criterio.pergunta)}</p>' if criterio else ""
+    guia = guia_criterio(c, criterio, matriz, fonte)
+    pergunta = f'<p class="pergunta">{escape(guia["pergunta"])}</p>' if guia["pergunta"] else ""
 
     nota_pendencia = ""
     if pendencia:
@@ -369,9 +412,8 @@ def _cartao(
     porque = "".join(f"<li>{m}</li>" for m in motivos)
 
     codigo = ""
-    faltando = c.get("faltando") or []
-    if faltando and matriz and criterio and criterio.dimensao in matriz.dimensoes:
-        exemplo = _exemplo(faltando, matriz.dimensoes[criterio.dimensao].schema)
+    if guia["exemplo"]:
+        exemplo = guia["exemplo"]
         codigo = (
             '<div class="codigo"><div class="codigo-topo"><span>Exemplo de marcação '
             "(ajuste ao seu HTML)</span>"
@@ -379,8 +421,7 @@ def _cartao(
             f"<pre><code>{escape(exemplo)}</code></pre></div>"
         )
 
-    base = (c.get("fundamentacao") or "").rstrip(" .,;")
-    itens = ", ".join(criterio.itens_verificacao) if criterio else ""
+    base, itens = guia["base_legal"], guia["itens"]
     rodape = [f"Base legal: {escape(base)}." if base else ""]
     if itens:
         rodape.append(f"Itens avaliados: {escape(itens)}.")
@@ -411,7 +452,7 @@ def _cartao(
 {nota_pendencia}
 <div class="cartao-corpo">
 <div class="bloco bloco-porque"><h4>Por que foi apontado</h4><ul>{porque}</ul></div>
-<div class="bloco bloco-como"><h4>Como corrigir</h4>{_como_corrigir(c, criterio, opcoes)}</div>
+<div class="bloco bloco-como"><h4>Como corrigir</h4>{_como_corrigir(c, guia, opcoes)}</div>
 </div>
 {codigo}
 <p class="cartao-rodape">{" ".join(filter(None, rodape))}</p>

@@ -1,15 +1,30 @@
+{% macro icone(nome, classe="") -%}
+<svg class="icone {{ classe }}" aria-hidden="true" focusable="false"><use href="#i-{{ nome }}"/></svg>
+{%- endmacro %}
+
 {% macro status(v) -%}
-{% set s = status_verificacao(v.status) %}<span class="status status-{{ s[0] }}">{{ s[1] }}</span>
+{% set s = status_verificacao(v.status) %}<span class="tag tag-{{ s[0] }}">{{ s[1] }}</span>
+{%- endmacro %}
+
+{% macro tag_situacao(classe, nome) -%}<span class="tag tag-{{ classe }}">{{ nome }}</span>{%- endmacro %}
+
+{% macro tag_classificacao(classificacao, nome) -%}
+<span class="tag tag-classe {{ 'tag-essencial' if classificacao == 'essencial' }}">{{ nome }}</span>
 {%- endmacro %}
 
 {% macro variacao(n) -%}
-{% if n is none %}{% elif n > 0 %}<span class="variacao piorou" title="Mais apontamentos que na verificação anterior">+{{ n }}</span>{% elif n < 0 %}<span class="variacao melhorou" title="Menos apontamentos que na verificação anterior">{{ n }}</span>{% else %}<span class="variacao igual" title="Mesmo número da verificação anterior">=</span>{% endif %}
+{% if n is none %}{% elif n > 0 %}<span class="variacao piorou" title="Mais apontamentos que na verificação anterior">▲ {{ n }}</span>{% elif n < 0 %}<span class="variacao melhorou" title="Menos apontamentos que na verificação anterior">▼ {{ -n }}</span>{% else %}<span class="variacao igual" title="Igual à verificação anterior">=</span>{% endif %}
 {%- endmacro %}
 
-{% macro situacao(s) -%}
-{% set c = situacao_criterio(s) %}<span class="selo selo-{{ c[0] }}">{{ c[1] }}</span>
+{% macro progresso(feitos, total, rotulo) -%}
+{% set pct = ((100 * feitos / total) | round(1)) if total else 0 %}
+<svg class="progresso-svg {{ 'sem-dado' if not total }}" role="img" aria-label="{{ rotulo }}: {{ feitos }} de {{ total }}" preserveAspectRatio="none"><rect class="fundo" width="100%" height="100%"/><rect class="feito" width="{{ pct }}%" height="100%"/></svg>
 {%- endmacro %}
 
-{% macro csrf_campo() -%}
-<input type="hidden" name="csrf" value="{{ csrf(request) }}">
+{% macro csrf_campo() -%}<input type="hidden" name="csrf" value="{{ csrf(request) }}">{%- endmacro %}
+
+{% macro trilha(itens) -%}
+<nav aria-label="Você está em"><ol class="trilha">
+{% for texto, link in itens %}<li>{% if link %}<a href="{{ link }}">{{ texto }}</a>{% else %}<span aria-current="page">{{ texto }}</span>{% endif %}</li>{% endfor %}
+</ol></nav>
 {%- endmacro %}
