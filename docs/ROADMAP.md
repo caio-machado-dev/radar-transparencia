@@ -20,7 +20,11 @@
 ## Médio prazo
 - [ ] Renderização de páginas com JavaScript (Playwright, como dependência opcional)
 - [ ] Verificar itens de qualidade: série histórica, filtros e exportação em formatos abertos
-- [ ] Guardar avaliações e comparar a evolução de cada órgão no tempo
+- [x] Guardar avaliações e comparar a evolução de cada órgão no tempo (plataforma web)
+- [x] Plataforma web com login, fila de verificações e verificação agendada
+- [ ] Plataforma: verificações nacionais (critérios da LAI) além do PETP
+- [ ] Plataforma: exportar o relatório em PDF no servidor
+- [ ] Plataforma: recuperação de senha por e-mail
 - [x] Painel web estático, sem ranking, com matriz de órgãos por item
 - [ ] Medir precisão e recall com portais conferidos à mão
 - [ ] Publicação no PyPI

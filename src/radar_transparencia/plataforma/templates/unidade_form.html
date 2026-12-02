@@ -16,7 +16,7 @@
 <label class="campo {{ 'com-erro' if erros.sitio }}">Site institucional
 <input type="url" name="sitio" required maxlength="500" value="{{ valores.sitio or '' }}" placeholder="https://orgao.se.gov.br">
 {% if erros.sitio %}<small class="erro-campo">{{ erros.sitio }}</small>{% else %}<small>Domínios aceitos: {{ dominios | join(", ") }}.</small>{% endif %}</label>
-<label class="campo {{ 'com-erro' if erros.portal }}">Portal da transparência <span class="opcional">(opcional)</span>
+<label class="campo {{ 'com-erro' if erros.portal }}"><span>Portal da transparência <span class="opcional">(opcional)</span></span>
 <input type="url" name="portal" maxlength="500" value="{{ valores.portal or '' }}" placeholder="https://orgao.se.gov.br/transparencia">
 {% if erros.portal %}<small class="erro-campo">{{ erros.portal }}</small>{% else %}<small>Se ficar em branco, o Radar procura o link do portal no site.</small>{% endif %}</label>
 <fieldset class="campo {{ 'com-erro' if erros.matriz }}">

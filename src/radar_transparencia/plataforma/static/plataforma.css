@@ -53,6 +53,11 @@
                 color: var(--s-sem-secao); }
 .botao.perigo:hover { background: var(--s-sem-secao-fundo); border-color: var(--s-sem-secao); }
 .largo-total { width: 100%; }
+@media (prefers-color-scheme: dark) {
+  .botao.principal { background: var(--acento); border-color: var(--acento);
+                     color: var(--acento-tinta); }
+  .botao.principal:hover { background: #a6ecd4; }
+}
 button.botao { cursor: pointer; }
 
 /* --- indicadores --- */
@@ -92,7 +97,7 @@ button.botao { cursor: pointer; }
 .cartao-unidade h2 { font-size: 1.08rem; margin: 0; line-height: 1.3; }
 .cartao-unidade h2 a { color: var(--tinta); text-decoration: none; }
 .cartao-unidade h2 a:hover { color: var(--marca); text-decoration: underline; }
-.matriz { flex: none; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem;
+.selo-matriz { flex: none; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem;
           border-radius: 999px; background: var(--papel-2); border: 1px solid var(--linha);
           color: var(--suave); white-space: nowrap; }
 .endereco { font-size: 0.82rem; color: var(--fraco); margin: 0.2rem 0 0.75rem;
@@ -188,7 +193,8 @@ button.botao { cursor: pointer; }
 .opcoes-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .opcao, .opcao-caixa { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.75rem 0.9rem;
                        border: 1px solid var(--linha-forte); border-radius: var(--raio-p);
-                       cursor: pointer; font-weight: 400; background: var(--papel); }
+                       cursor: pointer; font-weight: 400; background: var(--papel);
+                       flex-direction: row; color: var(--tinta); font-size: 0.92rem; }
 .opcao:has(input:checked), .opcao-caixa:has(input:checked) {
   border-color: var(--marca); background: color-mix(in srgb, var(--marca) 6%, var(--papel)); }
 .opcao input, .opcao-caixa input { margin-top: 0.25rem; accent-color: var(--marca); }
@@ -278,6 +284,9 @@ a.resolvido { text-decoration: none; }
   .app .topo nav { order: 3; width: 100%; margin: 0.25rem 0 0 -0.55rem; }
   .conta-menu { margin-left: auto; }
   .campos-linha, .opcoes-linha { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis dd { font-size: 1.5rem; }
+  .cabecalho-linha > .botao { width: 100%; }
   .zona-perigo { flex-direction: column; align-items: flex-start; }
   .painel-bloco { padding: 1rem; }
   .entrada-cartao { padding: 1.35rem; }

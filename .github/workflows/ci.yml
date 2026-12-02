@@ -20,3 +20,14 @@ jobs:
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Constrói a imagem da plataforma
+        run: docker build -t radar-transparencia:ci .
+      - name: Confere que a imagem sobe e migra um banco vazio
+        run: |
+          docker run --rm radar-transparencia:ci sh -c \
+            "radar-transparencia migrar && radar-transparencia --help >/dev/null"

@@ -6,7 +6,7 @@
 <p class="trilha"><a href="/">Painel</a> / <a href="/unidades/{{ unidade.id }}">{{ unidade.nome }}</a></p>
 <div class="cabecalho-linha">
 <div>
-<p class="sobretitulo">Plano de adequação · {{ (dados.matriz or "PETP").split("(")[0] }}, Matriz {{ dados.matriz_numero }}</p>
+<p class="sobretitulo">Plano de adequação · {{ (dados.matriz or "PETP").split("(")[0] | trim }}, Matriz {{ dados.matriz_numero }}</p>
 <h1>{{ unidade.nome }}</h1>
 <p class="meta">Verificado em {{ verificacao.concluida_em | datahora }} · {{ plural(verificacao.paginas_visitadas, "página consultada", "páginas consultadas") }}{% if verificacao.solicitada_por %} · por {{ verificacao.solicitada_por.nome }}{% elif verificacao.origem == "agendada" %} · verificação semanal{% endif %}</p>
 </div>

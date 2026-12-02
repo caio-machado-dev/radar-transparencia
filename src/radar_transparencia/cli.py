@@ -307,8 +307,9 @@ def construir_parser() -> argparse.ArgumentParser:
     p.add_argument("--porta", type=int, default=8000, help="porta (padrão: 8000)")
     p.add_argument("--migrar", action="store_true", help="aplica as migrações antes de iniciar")
     p.add_argument("--recarregar", action="store_true", help="recarrega ao mudar o código")
-    p.add_argument("--proxies", default="127.0.0.1",
-                   help="IPs do proxy reverso confiáveis para X-Forwarded-* (padrão: 127.0.0.1)")
+    p.add_argument("--proxies", default=None,
+                   help="IPs do proxy reverso confiáveis para X-Forwarded-* (padrão: variável "
+                   "FORWARDED_ALLOW_IPS ou 127.0.0.1)")
     p.set_defaults(func=cmd_servidor)
 
     p = sub.add_parser("worker", help="executa as verificações da fila e as agendadas")

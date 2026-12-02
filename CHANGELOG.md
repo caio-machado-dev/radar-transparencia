@@ -7,6 +7,14 @@ Todas as mudanças relevantes deste projeto. O formato segue o
 ## [Não lançado]
 
 ### Adicionado
+- Plataforma web (FastAPI): login por órgão com administradores e membros, cadastro de
+  unidades, verificação do PETP em fila executada por um worker, relatório, histórico,
+  comparação entre verificações, pendências editadas na tela e verificação semanal com aviso
+  por e-mail.
+- Proteção contra SSRF nas coletas disparadas pelo servidor (`rede.py`): só domínios
+  permitidos e IPs públicos, inclusive em redirecionamentos.
+- `Dockerfile`, `compose.yaml` (web, worker, PostgreSQL e migração) e `docs/DEPLOY.md`.
+- Comandos `servidor`, `worker`, `migrar` e `criar-admin`; dependências no extra `web`.
 - Relatório do PETP em HTML (`plano-petp.html`): sinais de alerta, mapa da cartilha, um cartão
   por apontamento com motivo, correção e exemplo de marcação, filtros, caixas "Resolvido" e
   versão para imprimir.

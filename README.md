@@ -13,6 +13,38 @@ Pensado para controladorias, tribunais de contas, observatórios sociais, jornal
 
 > **Aviso:** o Radar faz uma **triagem por palavras-chave**. Ele não substitui a verificação humana nem a avaliação oficial do PNTP, do PETP ou de qualquer tribunal de contas. Um link encontrado não garante que a informação esteja completa e atualizada.
 
+## Plataforma web
+
+Além da linha de comando, o Radar roda como **plataforma web para a equipe de controle interno**:
+
+- **login por órgão**, com administradores e membros; cada órgão vê só as próprias unidades;
+- **cadastro das unidades** gestoras (site, portal e matriz do PETP);
+- **verificação em segundo plano**: o botão "Verificar agora" coloca na fila, e um worker visita o portal sem travar a tela;
+- **relatório** com o que corrigir, por quê e como, pronto para imprimir;
+- **histórico e comparação**: o que é novo, o que foi resolvido e a linha do tempo de apontamentos;
+- **pendências conhecidas** registradas na tela, com justificativa, previsão, responsável e quem alterou;
+- **verificação semanal automática**, com aviso por e-mail quando surgir apontamento novo.
+
+Para subir num servidor com Docker (web, worker e PostgreSQL):
+
+```bash
+cp .env.example .env          # preencha SECRET_KEY e POSTGRES_PASSWORD
+docker compose up -d --build
+docker compose run --rm web radar-transparencia criar-admin --orgao "Órgão" --nome "Nome" --email voce@orgao.gov.br
+```
+
+Para rodar na sua máquina, sem Docker:
+
+```bash
+uv sync --extra web
+uv run radar-transparencia migrar
+uv run radar-transparencia criar-admin --orgao "Órgão" --nome "Nome" --email voce@orgao.gov.br
+uv run radar-transparencia servidor      # http://localhost:8000
+uv run radar-transparencia worker        # em outro terminal
+```
+
+Detalhes de implantação (HTTPS, Railway, Render, Fly.io, backup e variáveis): [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Como funciona
 
 1. **Coleta:** visita a página inicial do portal e segue os links internos ligados à transparência (até 10 páginas, com pelo menos 1 segundo entre requisições e um User-Agent identificado). O `robots.txt` é respeitado, inclusive o `Crawl-delay`.
