@@ -87,6 +87,8 @@ class Coleta:
 
 
 def _descrever(exc: httpx.HTTPError) -> str:
+    if str(exc).startswith("endereço não permitido"):
+        return str(exc)  # barrado pela proteção de rede da plataforma (rede.py)
     if "CERTIFICATE_VERIFY_FAILED" in str(exc):
         return "certificado SSL não validado (cadeia incompleta, expirado ou inválido)"
     if isinstance(exc, httpx.TimeoutException):

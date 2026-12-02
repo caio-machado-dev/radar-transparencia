@@ -6,6 +6,7 @@ import json
 from datetime import datetime
 
 from radar_transparencia.marca import NOME_PRODUTO
+from radar_transparencia.pendencias import Pendencia, descrever
 from radar_transparencia.petp import (
     ATENDE,
     CONFERIR,
@@ -67,7 +68,7 @@ def _exemplo(r: ResultadoPETP, schema: str) -> str:
     return "\n".join(linhas)
 
 
-def _detalhe(r: ResultadoPETP, matriz: Matriz) -> list[str]:
+def _detalhe(r: ResultadoPETP, matriz: Matriz, pendencia: Pendencia | None = None) -> list[str]:
     c = r.criterio
     schema = matriz.dimensoes[c.dimensao].schema
     saida = [
@@ -76,6 +77,10 @@ def _detalhe(r: ResultadoPETP, matriz: Matriz) -> list[str]:
         f"**{CLASSIFICACOES.get(c.classificacao, c.classificacao)}, "
         f"{SITUACOES[r.situacao].lower()}.** {c.pergunta}",
         "",
+    ]
+    if pendencia:
+        saida += [f"> **Pendência conhecida:** {descrever(pendencia)}", ""]
+    saida += [
         "**Por que foi apontado**",
         "",
         *(f"- {p}" for p in r.problemas or ["Sem detalhe adicional."]),
@@ -127,7 +132,10 @@ def _detalhe(r: ResultadoPETP, matriz: Matriz) -> list[str]:
     return saida
 
 
-def para_markdown_petp(avaliacao: AvaliacaoPETP, matriz: Matriz) -> str:
+def para_markdown_petp(
+    avaliacao: AvaliacaoPETP, matriz: Matriz, pendencias: dict[str, Pendencia] | None = None
+) -> str:
+    pendencias = pendencias or {}
     try:
         quando = datetime.fromisoformat(avaliacao.avaliado_em).strftime("%d/%m/%Y %H:%M")
     except ValueError:
@@ -199,16 +207,27 @@ def para_markdown_petp(avaliacao: AvaliacaoPETP, matriz: Matriz) -> str:
         (r for r in avaliacao.resultados if r.situacao in (PENDENTE, CONFERIR, SEM_SECAO)),
         key=_ordem_prioridade,
     )
+    novos = [r for r in problemas if r.criterio.numero not in pendencias]
+    conhecidos = [r for r in problemas if r.criterio.numero in pendencias]
     if problemas:
         linhas += [
             "## O que corrigir, por prioridade",
             "",
             "Ordem: essenciais, depois obrigatórios, depois recomendados.",
             "",
-            "| Nº | Critério | Classificação | Situação | Principal motivo |",
-            "| --- | --- | --- | --- | --- |",
         ]
-        for r in problemas:
+        if pendencias:
+            linhas += [
+                f"{len(novos)} apontamento(s) novo(s) e {len(conhecidos)} já registrado(s) como "
+                "pendência conhecida (veja a seção seguinte).",
+                "",
+            ]
+        if novos:
+            linhas += [
+                "| Nº | Critério | Classificação | Situação | Principal motivo |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+        for r in novos:
             motivo = r.problemas[0] if r.problemas else ""
             if len(motivo) > 140:
                 motivo = motivo[:137].rstrip() + "..."
@@ -217,9 +236,26 @@ def para_markdown_petp(avaliacao: AvaliacaoPETP, matriz: Matriz) -> str:
                 f"{CLASSIFICACOES.get(r.criterio.classificacao, '')} | {SITUACOES[r.situacao]} | "
                 f"{_celula(motivo)} |"
             )
+        if conhecidos:
+            linhas += [
+                "",
+                "## Pendências conhecidas",
+                "",
+                "Registradas pela unidade como em andamento ou ainda sem condição de atender.",
+                "",
+                "| Nº | Critério | Classificação | Justificativa | Previsão |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+            for r in conhecidos:
+                p = pendencias[r.criterio.numero]
+                linhas.append(
+                    f"| {r.criterio.numero} | {_celula(r.criterio.rotulo)} | "
+                    f"{CLASSIFICACOES.get(r.criterio.classificacao, '')} | "
+                    f"{_celula(p.justificativa)} | {_celula(p.previsao)} |"
+                )
         linhas += ["", "## Detalhe dos apontamentos", ""]
         for r in problemas:
-            linhas += _detalhe(r, matriz)
+            linhas += _detalhe(r, matriz, pendencias.get(r.criterio.numero))
 
     ok = sorted((r for r in avaliacao.resultados if r.situacao == ATENDE), key=_numero)
     if ok:
@@ -232,6 +268,8 @@ def para_markdown_petp(avaliacao: AvaliacaoPETP, matriz: Matriz) -> str:
         ]
         for r in ok:
             extra = f" ({'; '.join(r.alertas)})" if r.alertas else ""
+            if r.criterio.numero in pendencias:
+                extra += " (registrado como pendência, mas sem apontamento: pode sair da lista)"
             linhas.append(f"- {r.criterio.numero} {r.criterio.rotulo}{extra}")
         linhas.append("")
 
@@ -265,7 +303,10 @@ def para_markdown_petp(avaliacao: AvaliacaoPETP, matriz: Matriz) -> str:
     return "\n".join(linhas)
 
 
-def para_json_petp(avaliacao: AvaliacaoPETP) -> str:
+def para_json_petp(
+    avaliacao: AvaliacaoPETP, pendencias: dict[str, Pendencia] | None = None
+) -> str:
+    pendencias = pendencias or {}
     dados = {
         "nome": avaliacao.nome,
         "sitio": avaliacao.sitio,
@@ -286,9 +327,20 @@ def para_json_petp(avaliacao: AvaliacaoPETP) -> str:
                 "problemas": r.problemas,
                 "alertas": r.alertas,
                 "faltando": [
-                    {"item": a.marcacao.item, "descricao": a.marcacao.descricao, "url": a.url}
+                    {
+                        "item": a.marcacao.item,
+                        "descricao": a.marcacao.descricao,
+                        "url": a.url,
+                        "grupo": a.marcacao.grupo,
+                    }
                     for a in r.faltando
                 ],
+                "secoes": sorted(set(r.secoes.values())),
+                "pendencia": (
+                    pendencias[r.criterio.numero].como_dict()
+                    if r.criterio.numero in pendencias
+                    else None
+                ),
                 "fundamentacao": r.criterio.fundamentacao,
                 "pagina_cartilha": r.criterio.pagina,
             }

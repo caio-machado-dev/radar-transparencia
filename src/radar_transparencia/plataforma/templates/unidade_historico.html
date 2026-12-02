@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, status %}
+{% block titulo %}Histórico: {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{% include "_unidade_topo.html" %}
+<section class="cartao" aria-labelledby="t-evolucao">
+<div class="cartao-titulo"><h2 id="t-evolucao">{{ icone("tendencia") }} Apontamentos por verificação</h2></div>
+{% if linha %}{{ linha }}{% else %}<p class="subtitulo">O gráfico aparece a partir da segunda verificação concluída.</p>{% endif %}
+</section>
+<section class="cartao cartao-tabela" aria-labelledby="t-historico">
+<div class="cartao-titulo"><h2 id="t-historico">{{ icone("historico") }} Verificações</h2></div>
+{% if historico %}
+<div class="tabela-envolta"><table class="tabela">
+<thead><tr><th scope="col">Data</th><th scope="col">Situação</th><th scope="col" class="num">Apontamentos</th><th scope="col" class="ocultar-celular">Origem</th><th scope="col" class="ocultar-celular">Duração</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+<tbody>
+{% for v in historico %}
+<tr>
+<td>{{ (v.concluida_em or v.criada_em) | datahora }}{% if atual and v.id == atual.id %} <span class="tag tag-neutra">exibida</span>{% endif %}</td>
+<td>{{ status(v) }}</td>
+<td class="num">{{ v.total_apontamentos if v.total_apontamentos is not none else "–" }}</td>
+<td class="ocultar-celular">{{ "Semanal" if v.origem == "agendada" else (v.solicitada_por.nome if v.solicitada_por else "Manual") }}</td>
+<td class="ocultar-celular">{{ v.iniciada_em | duracao(v.concluida_em) }}</td>
+<td class="direita">
+{% if v.em_andamento %}<a class="botao botao-pequeno" href="/verificacoes/{{ v.id }}">Acompanhar</a>
+{% elif v.resultado and v.status == "concluida" %}<a class="botao botao-pequeno botao-discreto" href="/verificacoes/{{ v.id }}/comparacao">O que mudou</a> <a class="botao botao-pequeno" href="/verificacoes/{{ v.id }}">Abrir</a>
+{% else %}<a class="botao botao-pequeno" href="/verificacoes/{{ v.id }}">Ver erro</a>{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="vazio">Nenhuma verificação ainda.</p>{% endif %}
+</section>
+{% endblock %}

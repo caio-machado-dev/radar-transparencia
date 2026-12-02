@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, trilha %}
+{% block titulo %}Unidades | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{{ trilha([("Início", "/"), ("Unidades", "")]) }}
+<div class="topo-pagina">
+<div><h1>Unidades</h1><p class="subtitulo">Unidades gestoras de {{ usuario.orgao.nome }} acompanhadas pelo Radar.</p></div>
+<div class="acoes"><a class="botao botao-primario" href="/unidades/nova">{{ icone("mais") }} Nova unidade</a></div>
+</div>
+{% if resumos %}
+<section class="cartao cartao-tabela">{% include "_tabela_unidades.html" %}</section>
+{% else %}
+<section class="cartao vazio">{{ icone("predio") }}<h2>Nenhuma unidade cadastrada</h2><p>Cadastre o site da unidade gestora para fazer a primeira verificação.</p><a class="botao botao-primario" href="/unidades/nova">{{ icone("mais") }} Nova unidade</a></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, progresso %}
+{% block titulo %}Mapa da cartilha: {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{% include "_unidade_topo.html" %}
+{% if not visao %}{% include "_sem_verificacao.html" %}
+{% elif visao.erro %}<p class="alerta alerta-erro">{{ icone("x") }}<span>{{ visao.erro }}</span></p>
+{% else %}
+<div class="filtros">
+<ul class="legenda-lista legenda-horizontal">
+{% for s in ordem %}{% set c = situacoes[s] %}<li><span class="cor {{ c[0] }}"></span>{{ c[1] }} <b>{{ visao.contagem[s] }}</b></li>{% endfor %}
+</ul>
+</div>
+<div class="grade-dimensoes">
+{% for d in visao.dimensoes %}
+<section class="cartao-dimensao" id="d-{{ d.numero }}" aria-labelledby="t-d-{{ d.numero }}">
+<header><h3 id="t-d-{{ d.numero }}"><small>Dimensão {{ d.numero }}</small>{{ d.nome }}</h3>
+{% if d.apontamentos %}<span class="tag tag-critico">{{ d.apontamentos }}</span>{% else %}<span class="tag tag-ok">ok</span>{% endif %}</header>
+{{ progresso(d.atendidos, d.aplicaveis, d.nome) }}
+<ul class="criterios-dimensao">
+{% for i in d.itens %}
+<li><a href="/unidades/{{ unidade.id }}/apontamentos?ver=todos&criterio={{ i.numero }}{{ '&verificacao=%d' % atual.id if historica }}#{{ i.id }}" title="{{ i.nome_situacao }}"><span class="numero">{{ i.numero }}</span><span class="nome-criterio">{{ i.rotulo }}</span><span class="marcador {{ i.classe }}" aria-hidden="true"></span><span class="oculto">{{ i.nome_situacao }}</span></a></li>
+{% endfor %}
+</ul>
+</section>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icone, tag_situacao %}
+{% block titulo %}Pendências: {{ unidade.nome }} | {{ nome_produto }}{% endblock %}
+{% block conteudo %}
+{% include "_unidade_topo.html" %}
+<p class="alerta alerta-info">{{ icone("info") }}<span>Registre aqui o que a unidade já sabe que não atende e por quê. Nos apontamentos, esses critérios aparecem separados dos novos.</span></p>
+<div class="grade grade-principal">
+<section class="cartao" aria-labelledby="t-registradas">
+<div class="cartao-titulo"><h2 id="t-registradas">{{ icone("marcador") }} Registradas ({{ pendencias | length }})</h2></div>
+{% if pendencias %}
+<ul class="lista-pendencias">
+{% for p in pendencias %}{% set item = itens_situacao.get(p.numero) %}
+<li id="p-{{ p.numero | replace('.', '-') }}">
+<div class="pendencia-topo"><span class="numero">{{ p.numero }}</span><b>{{ item.rotulo if item else "" }}</b>
+{% if item %}{{ tag_situacao(item.classe, item.nome_situacao) }}{% endif %}</div>
+<p>{{ p.justificativa }}</p>
+<p class="meta-pendencia">{% if p.previsao %}Previsão: {{ p.previsao }} · {% endif %}{% if p.responsavel %}Responsável: {{ p.responsavel }} · {% endif %}Atualizada em {{ p.atualizada_em | datahora }}{% if p.atualizada_por %} por {{ p.atualizada_por.nome }}{% endif %}</p>
+{% if item and item.situacao == "atende" %}<p class="alerta alerta-ok">{{ icone("ok") }}<span>Na última verificação não houve apontamento neste critério: a pendência pode ser removida.</span></p>{% endif %}
+<div class="acoes-linha">
+<a class="botao botao-pequeno" href="?numero={{ p.numero }}#formulario">{{ icone("editar") }} Editar</a>
+<form method="post" action="/pendencias/{{ p.id }}/excluir" data-confirmar="Remover a pendência do critério {{ p.numero }}?"><input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao botao-pequeno botao-perigo">{{ icone("lixeira") }} Remover</button></form>
+</div>
+</li>
+{% endfor %}
+</ul>
+{% else %}<div class="vazio">{{ icone("marcador") }}<p>Nenhuma pendência registrada.</p></div>{% endif %}
+</section>
+
+<section class="cartao" id="formulario" aria-labelledby="t-form">
+<div class="cartao-titulo"><h2 id="t-form">{{ icone("editar" if selecionada else "mais") }} {{ "Editar pendência" if selecionada else "Registrar pendência" }}</h2></div>
+<form method="post" action="/unidades/{{ unidade.id }}/pendencias" class="formulario">
+<input type="hidden" name="csrf" value="{{ csrf(request) }}">
+<label class="campo">Critério da cartilha
+<select name="numero" required>
+<option value="">Escolha o critério</option>
+{% for c in criterios %}{% set item = itens_situacao.get(c.numero) %}
+<option value="{{ c.numero }}" {{ 'selected' if c.numero == numero }}>{{ c.numero }} {{ c.rotulo }}{% if item and item.tem_apontamento %} (com apontamento){% endif %}</option>
+{% endfor %}
+</select></label>
+<label class="campo">Justificativa
+<textarea name="justificativa" required maxlength="2000" rows="4" placeholder="Por que ainda não é possível atender?">{{ selecionada.justificativa if selecionada else "" }}</textarea></label>
+<div class="campos-linha">
+<label class="campo">Previsão<input type="text" name="previsao" maxlength="100" placeholder="Ex.: março de 2027" value="{{ selecionada.previsao if selecionada else '' }}"></label>
+<label class="campo">Responsável<input type="text" name="responsavel" maxlength="200" placeholder="Setor ou pessoa" value="{{ selecionada.responsavel if selecionada else '' }}"></label>
+</div>
+<div class="acoes-formulario"><button type="submit" class="botao botao-primario">Salvar pendência</button>{% if selecionada %}<a class="botao botao-discreto" href="/unidades/{{ unidade.id }}/pendencias">Cancelar</a>{% endif %}</div>
+</form>
+</section>
+</div>
+{% endblock %}

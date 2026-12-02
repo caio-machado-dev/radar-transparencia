@@ -1,0 +1,84 @@
+{% from "_macros.html" import icone %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<meta name="color-scheme" content="light">
+<title>{% block titulo %}{{ nome_produto }}{% endblock %}</title>
+<link rel="icon" href="/recursos/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fontes/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/sergipe.css">
+{% block cabeca %}{% endblock %}
+<script src="/static/plataforma.js" defer></script>
+</head>
+<body>
+{% include "_icones.html" %}
+<div class="barra-gov">
+<div class="faixa">
+<span class="instituicao">{{ instituicao or "Ferramenta de apoio ao controle interno" }}</span>
+<ul class="atalhos" aria-label="Acessibilidade">
+<li><a href="#conteudo" accesskey="1">Ir para o conteúdo <kbd>1</kbd></a></li>
+{% if usuario %}<li><a href="#menu" accesskey="2">Ir para o menu <kbd>2</kbd></a></li>{% endif %}
+<li><a href="#rodape" accesskey="3">Ir para o rodapé <kbd>3</kbd></a></li>
+<li><button type="button" class="so-js" data-contraste aria-pressed="false">Alto contraste</button></li>
+</ul>
+</div>
+</div>
+<header class="cabecalho">
+<div class="faixa">
+{% if usuario %}<button type="button" class="botao botao-discreto botao-menu so-js" data-menu aria-expanded="false" aria-controls="menu">{{ icone("menu") }}<span class="oculto">Menu</span></button>{% endif %}
+<a class="marca-bloco" href="/">
+{% if tem_logo %}<img class="logo-instituicao" src="/marca/logo" alt="">{% endif %}
+<span class="marca-selo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M12 12 20 4"/><circle cx="12" cy="12" r="1.8"/></svg></span>
+<span class="marca-texto"><b>{{ nome_produto }}</b><small>Adequação ao PETP · cartilha do TCE-SE</small></span>
+</a>
+{% if usuario %}
+<div class="cabecalho-direita">
+<a class="usuario" href="/conta">
+<span class="usuario-texto"><b>{{ usuario.nome }}</b><small>{{ usuario.orgao.nome }}</small></span>
+<span class="avatar" aria-hidden="true">{{ usuario.nome[:1] | upper }}</span>
+<span class="oculto">Minha conta</span>
+</a>
+</div>
+{% endif %}
+</div>
+</header>
+{% if usuario %}
+<div class="estrutura">
+<aside class="lateral" id="menu" aria-label="Menu principal">
+<nav>
+<a href="/" {% if secao == "painel" %}aria-current="page"{% endif %}>{{ icone("painel") }} Painel</a>
+<a href="/unidades" {% if secao == "unidades" %}aria-current="page"{% endif %}>{{ icone("predio") }} Unidades</a>
+<a href="/unidades/nova" {% if secao == "nova" %}aria-current="page"{% endif %}>{{ icone("mais") }} Nova unidade</a>
+<p class="grupo-menu">Referência</p>
+<a href="/como-funciona" {% if secao == "ajuda" %}aria-current="page"{% endif %}>{{ icone("livro") }} Como funciona</a>
+<p class="grupo-menu">Conta</p>
+{% if usuario.admin %}<a href="/equipe" {% if secao == "equipe" %}aria-current="page"{% endif %}>{{ icone("equipe") }} Equipe</a>{% endif %}
+<a href="/conta" {% if secao == "conta" %}aria-current="page"{% endif %}>{{ icone("usuario") }} Minha conta</a>
+<form method="post" action="/sair"><input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="sair">{{ icone("sair") }} Sair</button></form>
+</nav>
+</aside>
+<main class="principal" id="conteudo">
+<div class="conteudo-largo">
+{% if avisos %}<div class="avisos" role="status">{% for aviso in avisos %}<p class="alerta alerta-{{ aviso.tipo }}">{{ icone("ok" if aviso.tipo == "ok" else "alerta") }}<span>{{ aviso.texto }}</span></p>{% endfor %}</div>{% endif %}
+{% block conteudo %}{% endblock %}
+</div>
+</main>
+</div>
+{% else %}
+<main id="conteudo">{% block publico %}{% endblock %}</main>
+{% endif %}
+<footer class="rodape" id="rodape">
+<div class="faixa">
+<div>
+<p><b>{{ nome_produto }}</b> · triagem automática da adequação à cartilha do PETP 2026 (TCE-SE).</p>
+<p>Não calcula o índice oficial nem substitui a avaliação do Serigy: confirme cada correção na homologação do Invoker.</p>
+<p>Projeto independente de código aberto, sem vínculo com a Atricon, com o Radar da Transparência Pública ou com tribunais de contas.</p>
+</div>
+<p><a href="https://github.com/caio-machado-dev/radar-transparencia">Código aberto (MIT)</a></p>
+</div>
+</footer>
+</body>
+</html>

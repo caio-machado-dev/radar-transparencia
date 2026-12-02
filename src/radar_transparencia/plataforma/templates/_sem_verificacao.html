@@ -1,0 +1,8 @@
+{% from "_macros.html" import icone %}
+<section class="cartao vazio">
+{{ icone("lupa") }}
+<h2>{{ "Verificação em andamento" if andamento else "Ainda não há resultado" }}</h2>
+{% if andamento %}<p>O resultado aparece aqui quando a verificação terminar. Costuma levar de 2 a 10 minutos.</p><a class="botao botao-primario" href="/verificacoes/{{ andamento.id }}">Acompanhar</a>
+{% else %}<p>Faça a primeira verificação para ver o que falta no portal desta unidade.</p>
+<form method="post" action="/unidades/{{ unidade.id }}/verificar"><input type="hidden" name="csrf" value="{{ csrf(request) }}"><button type="submit" class="botao botao-primario">{{ icone("atualizar") }} Verificar agora</button></form>{% endif %}
+</section>
