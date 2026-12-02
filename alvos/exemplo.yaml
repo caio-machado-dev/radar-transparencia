@@ -1,0 +1,11 @@
+# Lista de portais para avaliação em lote:
+#   radar-transparencia lote alvos/exemplo.yaml --saida resultados/
+#
+# Adicione os órgãos que quiser avaliar. Campos: id, name, url, sphere (opcional), uf (opcional).
+
+alvos:
+  - id: cgu-portal
+    name: Portal da Transparência do Governo Federal
+    url: https://portaldatransparencia.gov.br
+    sphere: federal
+    uf: BR

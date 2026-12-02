@@ -1,0 +1,188 @@
+# Critérios nacionais de transparência ativa
+#
+# Baseados na legislação federal (LAI, LRF, Lei 14.133/2021, Lei 13.460/2017, LGPD)
+# e inspirados nos temas avaliados pelo Programa Nacional de Transparência Pública (PNTP).
+#
+# IMPORTANTE: os pesos são indicativos e NÃO reproduzem a pontuação oficial do PNTP
+# nem de nenhum tribunal de contas. Ajuste-os à metodologia que você usa.
+#
+# Campos:
+#   id           identificador único
+#   title        o que o portal deve divulgar
+#   legal_basis  fundamentação legal principal
+#   category     tema do critério
+#   weight       peso relativo na nota (padrão 1)
+#   keywords     termos que indicam o atendimento (comparados sem acento e em minúsculas)
+
+versao: "0.1.0"
+nome: "Critérios nacionais (base legal federal)"
+
+criterios:
+  # Informações institucionais
+  - id: inst-01
+    title: Estrutura organizacional e competências
+    legal_basis: "Lei 12.527/2011 (LAI), art. 8º, §1º, I"
+    category: institucional
+    weight: 1
+    keywords: ["estrutura organizacional", "organograma", "competencias", "quem e quem"]
+
+  - id: inst-02
+    title: Endereços, telefones e horários de atendimento
+    legal_basis: "LAI, art. 8º, §1º, I"
+    category: institucional
+    weight: 1
+    keywords: ["horario de atendimento", "fale conosco", "contato", "endereco"]
+
+  - id: inst-03
+    title: Perguntas frequentes
+    legal_basis: "LAI, art. 8º, §1º, VI"
+    category: institucional
+    weight: 0.5
+    keywords: ["perguntas frequentes", "faq", "duvidas frequentes"]
+
+  # Planejamento e prestação de contas
+  - id: plan-01
+    title: Instrumentos de planejamento (PPA, LDO e LOA)
+    legal_basis: "LC 101/2000 (LRF), art. 48"
+    category: planejamento
+    weight: 1.5
+    keywords: ["ppa", "plano plurianual", "ldo", "diretrizes orcamentarias", "loa", "lei orcamentaria"]
+
+  - id: plan-02
+    title: Relatórios fiscais (RREO e RGF)
+    legal_basis: "LRF, art. 48"
+    category: planejamento
+    weight: 1.5
+    keywords: ["rreo", "relatorio resumido da execucao orcamentaria", "rgf", "relatorio de gestao fiscal"]
+
+  # Receitas e despesas
+  - id: rec-01
+    title: Receitas públicas
+    legal_basis: "LRF, art. 48-A, II"
+    category: receitas
+    weight: 2
+    keywords: ["receitas", "receita arrecadada", "arrecadacao"]
+
+  - id: desp-01
+    title: Despesas (empenho, liquidação e pagamento)
+    legal_basis: "LRF, art. 48-A, I; LAI, art. 8º, §1º, III"
+    category: despesas
+    weight: 2.5
+    keywords: ["despesas", "empenhos", "liquidacoes", "pagamentos"]
+
+  - id: desp-02
+    title: Repasses e transferências de recursos
+    legal_basis: "LAI, art. 8º, §1º, II"
+    category: despesas
+    weight: 1.5
+    keywords: ["transferencias", "repasses", "convenios"]
+
+  - id: desp-03
+    title: Diárias e passagens
+    legal_basis: "LAI, art. 8º, caput"
+    category: despesas
+    weight: 1
+    keywords: ["diarias", "passagens"]
+
+  # Pessoal
+  - id: pes-01
+    title: Relação de servidores e remuneração
+    legal_basis: "LAI, art. 8º, caput; STF, ARE 652.777 (Tema 483)"
+    category: pessoal
+    weight: 2
+    keywords: ["servidores", "remuneracao", "folha de pagamento", "quadro de pessoal"]
+
+  # Licitações, contratos e obras
+  - id: lic-01
+    title: Licitações (editais e resultados)
+    legal_basis: "LAI, art. 8º, §1º, IV; Lei 14.133/2021, art. 54"
+    category: licitacoes
+    weight: 3
+    keywords: ["licitacoes", "editais", "pregao", "dispensa", "inexigibilidade"]
+
+  - id: con-01
+    title: Contratos e aditivos
+    legal_basis: "LAI, art. 8º, §1º, IV; Lei 14.133/2021, art. 94"
+    category: contratos
+    weight: 2
+    keywords: ["contratos", "aditivos", "termos aditivos"]
+
+  - id: obr-01
+    title: Obras públicas
+    legal_basis: "LAI, art. 8º, §1º, V"
+    category: obras
+    weight: 1.5
+    keywords: ["obras", "obras publicas", "obras paralisadas"]
+
+  # Acesso à informação e ouvidoria
+  - id: sic-01
+    title: Serviço de Informação ao Cidadão (SIC)
+    legal_basis: "LAI, art. 9º, I"
+    category: acesso-a-informacao
+    weight: 2
+    keywords: ["sic", "servico de informacao ao cidadao", "acesso a informacao"]
+
+  - id: sic-02
+    title: Pedido de informação pela internet (e-SIC)
+    legal_basis: "LAI, art. 10, §2º"
+    category: acesso-a-informacao
+    weight: 2
+    keywords: ["e-sic", "esic", "fala.br", "pedido de informacao", "solicitar informacao"]
+
+  - id: sic-03
+    title: Relatório estatístico de pedidos de informação
+    legal_basis: "LAI, art. 30, III"
+    category: acesso-a-informacao
+    weight: 1
+    keywords: ["relatorio estatistico", "estatisticas do sic", "relatorio de pedidos"]
+
+  - id: ouv-01
+    title: Ouvidoria
+    legal_basis: "Lei 13.460/2017, arts. 9º a 14"
+    category: ouvidoria
+    weight: 1.5
+    keywords: ["ouvidoria", "manifestacao", "denuncia", "reclamacao"]
+
+  - id: ouv-02
+    title: Carta de Serviços ao Usuário
+    legal_basis: "Lei 13.460/2017, art. 7º"
+    category: ouvidoria
+    weight: 1
+    keywords: ["carta de servicos"]
+
+  # Usabilidade, acessibilidade e dados
+  - id: usa-01
+    title: Ferramenta de pesquisa
+    legal_basis: "LAI, art. 8º, §3º, I"
+    category: usabilidade
+    weight: 0.5
+    keywords: ["pesquisar", "buscar", "busca"]
+
+  - id: usa-02
+    title: Exportação em formatos abertos (CSV, JSON, XML, ODS)
+    legal_basis: "LAI, art. 8º, §3º, II e III"
+    category: usabilidade
+    weight: 1
+    keywords: ["csv", "json", "xml", "ods", "dados abertos", "exportar"]
+
+  - id: usa-03
+    title: Recursos de acessibilidade
+    legal_basis: "LAI, art. 8º, §3º, VIII; Lei 13.146/2015, art. 63"
+    category: usabilidade
+    weight: 1
+    keywords: ["acessibilidade", "alto contraste", "vlibras", "aumentar fonte"]
+
+  # Proteção de dados
+  - id: lgpd-01
+    title: Identificação e contato do encarregado de dados
+    legal_basis: "Lei 13.709/2018 (LGPD), art. 41, §1º"
+    category: lgpd
+    weight: 1
+    keywords: ["encarregado", "dpo", "encarregado de dados", "protecao de dados"]
+
+  - id: lgpd-02
+    title: Política de privacidade
+    legal_basis: "LGPD, art. 9º"
+    category: lgpd
+    weight: 0.5
+    keywords: ["politica de privacidade", "aviso de privacidade"]
