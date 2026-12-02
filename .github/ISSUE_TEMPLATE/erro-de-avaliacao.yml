@@ -1,0 +1,33 @@
+name: Erro de avaliação
+description: O Radar marcou um item errado (falso positivo ou falso negativo)
+labels: ["avaliação"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Endereço do portal
+      placeholder: https://portal.exemplo.gov.br
+    validations:
+      required: true
+  - type: input
+    id: criterio
+    attributes:
+      label: Critério
+      description: Id ou número do critério (ex.: licitacoes, 8.2)
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que aconteceu
+      options:
+        - Disse que encontrou, mas o item não existe (falso positivo)
+        - Disse que não encontrou, mas o item existe (falso negativo)
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: detalhe
+    attributes:
+      label: Onde o item está (ou deveria estar)
+      description: Link da página e o que você esperava. Não anexe documentos internos.
