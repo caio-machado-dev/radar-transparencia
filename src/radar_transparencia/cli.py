@@ -3,13 +3,16 @@
 Exemplos:
     radar-transparencia avaliar https://portal.exemplo.gov.br
     radar-transparencia lote alvos/exemplo.yaml --saida resultados/
+    radar-transparencia painel resultados/relatorio.json --saida site/
     radar-transparencia criterios
+    radar-transparencia petp https://orgao.se.gov.br --nome "Órgão" --saida resultados/
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
+from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
 from urllib.parse import urlparse
@@ -17,10 +20,14 @@ from urllib.parse import urlparse
 from radar_transparencia import __version__
 from radar_transparencia.checker import avaliar_orgao
 from radar_transparencia.crawler import criar_fetcher
-from radar_transparencia.models import Alvo, carregar_alvos, carregar_criterios
+from radar_transparencia.models import Alvo, ResultadoOrgao, carregar_alvos, carregar_criterios
+from radar_transparencia.painel import gerar_painel
+from radar_transparencia.petp import avaliar_petp, carregar_matriz
+from radar_transparencia.relatorio_petp import para_json_petp, para_markdown_petp
 from radar_transparencia.report import para_csv, para_json, para_markdown
 
 CRITERIOS_PADRAO = "nacional"
+MATRIZ_PETP = "petp-se-2026"
 
 
 def caminho_criterios(valor: str) -> Path:
@@ -52,7 +59,7 @@ def cmd_avaliar(args) -> int:
     fetch = criar_fetcher(intervalo=args.intervalo)
     resultado = avaliar_orgao(alvo, criterios, fetch, max_paginas=args.max_paginas)
     salvar([resultado], criterios, args.saida, args.formato)
-    return 1 if resultado.erro else 0
+    return 0 if resultado.resultados else 1
 
 
 def cmd_lote(args) -> int:
@@ -62,9 +69,20 @@ def cmd_lote(args) -> int:
     resultados = []
     for i, alvo in enumerate(alvos, 1):
         print(f"[{i}/{len(alvos)}] {alvo.name}", file=sys.stderr)
-        resultados.append(avaliar_orgao(alvo, criterios, fetch, max_paginas=args.max_paginas))
+        try:
+            resultado = avaliar_orgao(alvo, criterios, fetch, max_paginas=args.max_paginas)
+        except Exception as exc:  # um portal com problema não derruba o lote
+            resultado = ResultadoOrgao(
+                alvo=alvo,
+                erro=f"falha inesperada: {type(exc).__name__}: {exc}",
+                avaliado_em=datetime.now(UTC).isoformat(timespec="seconds"),
+            )
+        if resultado.motivo:
+            print(f"    {resultado.situacao}: {resultado.motivo}", file=sys.stderr)
+        resultados.append(resultado)
     salvar(resultados, criterios, args.saida, args.formato)
-    return 0
+    # Se nenhum portal respondeu, sinaliza falha para a pipeline não publicar um site vazio.
+    return 0 if any(r.resultados for r in resultados) else 1
 
 
 def cmd_criterios(args) -> int:
@@ -74,6 +92,35 @@ def cmd_criterios(args) -> int:
         print(f"{c.id:<9} {c.weight:>4}  {c.title}  ({c.legal_basis})")
     print(f"\n{len(criterios)} critérios, peso total {total}")
     return 0
+
+
+def cmd_painel(args) -> int:
+    if not args.relatorio.is_file():
+        raise SystemExit(f"Relatório não encontrado: {args.relatorio}")
+    criados = gerar_painel(args.relatorio, args.saida)
+    print(f"Painel salvo em {args.saida}/ ({len(criados)} arquivos).")
+    print(f"Para ver: python -m http.server -d {args.saida} 8000 e abra http://localhost:8000")
+    return 0
+
+
+def cmd_petp(args) -> int:
+    matriz = carregar_matriz(caminho_criterios(args.criterios))
+    nome = args.nome or urlparse(args.url).netloc or args.url
+    # Seções com tabelas grandes (folha, diárias) podem demorar: o tempo limite é maior.
+    fetch = criar_fetcher(timeout=60.0, intervalo=args.intervalo)
+    print(f"Verificando {args.url} contra {matriz.nome}...", file=sys.stderr)
+    avaliacao = avaliar_petp(
+        nome, args.url, matriz, fetch, portal=args.portal or "", numero_matriz=args.matriz
+    )
+    texto = para_markdown_petp(avaliacao, matriz)
+    if args.saida is None:
+        print(texto)
+    else:
+        args.saida.mkdir(parents=True, exist_ok=True)
+        (args.saida / "plano-petp.md").write_text(texto, encoding="utf-8")
+        (args.saida / "plano-petp.json").write_text(para_json_petp(avaliacao), encoding="utf-8")
+        print(f"Plano salvo em {args.saida}/ (plano-petp.md, plano-petp.json)")
+    return 1 if avaliacao.erro else 0
 
 
 def construir_parser() -> argparse.ArgumentParser:
@@ -109,8 +156,32 @@ def construir_parser() -> argparse.ArgumentParser:
     p.add_argument("alvos", type=Path)
     p.set_defaults(func=cmd_lote)
 
+    p = sub.add_parser("painel", help="gera um site estático a partir do relatorio.json")
+    p.add_argument("relatorio", type=Path)
+    p.add_argument("--saida", type=Path, default=Path("site"), help="pasta do site (padrão: site)")
+    p.set_defaults(func=cmd_painel)
+
     p = sub.add_parser("criterios", parents=[comum], help="lista os critérios e pesos")
     p.set_defaults(func=cmd_criterios)
+
+    p = sub.add_parser(
+        "petp",
+        help="aponta o que falta no portal segundo a cartilha do PETP (TCE-SE)",
+        description="Visita as seções que o robô Serigy do TCE-SE avalia e gera um plano de "
+        "adequação: critérios não atendidos, por quê e como corrigir.",
+    )
+    p.add_argument("url", help="endereço do site institucional (ex.: https://orgao.se.gov.br)")
+    p.add_argument("--portal", help="endereço do portal da transparência, se não for achado "
+                   "pelo link do site")
+    p.add_argument("--nome", help="nome da unidade gestora para o relatório")
+    p.add_argument("--matriz", type=int, choices=[1, 2], default=2,
+                   help="matriz do PETP da unidade (padrão: 2, a mais abrangente)")
+    p.add_argument("--criterios", default=MATRIZ_PETP,
+                   help=f"matriz embutida ({MATRIZ_PETP}) ou caminho para um YAML próprio")
+    p.add_argument("--saida", type=Path, help="pasta onde salvar plano-petp.md e .json")
+    p.add_argument("--intervalo", type=float, default=1.0,
+                   help="segundos entre requisições (padrão: 1)")
+    p.set_defaults(func=cmd_petp)
     return parser
 
 

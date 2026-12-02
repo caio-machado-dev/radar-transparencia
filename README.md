@@ -15,10 +15,11 @@ Pensado para controladorias, tribunais de contas, observatórios sociais, jornal
 
 ## Como funciona
 
-1. **Coleta:** visita a página inicial do portal e segue os links internos ligados à transparência (até 10 páginas, com 1 segundo entre requisições e um User-Agent identificado).
-2. **Verificação:** para cada critério, procura as palavras-chave primeiro nos links (evidência mais forte) e depois no texto das páginas.
-3. **Nota:** calcula uma nota de 0 a 100 ponderada pelos pesos dos critérios.
+1. **Coleta:** visita a página inicial do portal e segue os links internos ligados à transparência (até 10 páginas, com pelo menos 1 segundo entre requisições e um User-Agent identificado). O `robots.txt` é respeitado, inclusive o `Crawl-delay`.
+2. **Verificação:** para cada critério, procura as palavras-chave primeiro nos links e depois no texto das páginas. O resultado distingue **link encontrado**, **só menção no texto** e **não encontrado**. Links de notícias e de textos de lei não contam como link encontrado.
+3. **Nota indicativa:** de 0 a 100, ponderada pelos pesos. Portal bloqueado, fora do ar ou com resultado inconclusivo fica **sem nota**, e não com zero.
 4. **Relatório:** gera Markdown, JSON e CSV, com o link da evidência de cada critério.
+5. **Painel:** transforma o JSON em um site estático, sem nota nem ranking.
 
 Os critérios ficam em arquivos YAML: dá para criar um conjunto para o seu estado ou município sem mexer em código.
 
@@ -41,6 +42,10 @@ uv run radar-transparencia avaliar https://portal.exemplo.gov.br --nome "Prefeit
 # Avaliar vários portais e salvar os relatórios (md, json e csv)
 uv run radar-transparencia lote alvos/exemplo.yaml --saida resultados/
 
+# Gerar o painel a partir do relatório
+uv run radar-transparencia painel resultados/relatorio.json --saida site/
+uv run python -m http.server -d site 8000   # abra http://localhost:8000
+
 # Listar os critérios e pesos
 uv run radar-transparencia criterios
 
@@ -52,12 +57,41 @@ Exemplo de saída:
 
 ```
 ## Prefeitura Exemplo
-Nota: 72.5 de 100 (16 de 23 critérios encontrados, 8 páginas visitadas)
+**Nota indicativa: 72.5 de 100** (14 com link, 2 só com menção no texto, 7 não encontrados, 8 páginas visitadas)
 
-| Critério                 | Base legal                         | Situação       | Evidência |
-| Licitações               | LAI, art. 8º, §1º, IV; ...          | Encontrado     | [link]    |
-| Encarregado de dados     | LGPD, art. 41, §1º                 | Não encontrado |           |
+| Critério                 | Base legal              | Situação        | Evidência |
+| Licitações               | LAI, art. 8º, §1º, IV   | Link encontrado | [link]    |
+| Encarregado de dados     | LGPD, art. 41, §1º      | Não encontrado  |           |
 ```
+
+## Plano de adequação ao PETP (TCE-SE)
+
+Para unidades avaliadas pelo Programa Estadual de Transparência Pública de Sergipe, o comando `petp` compara o portal com a [cartilha do ciclo 2026](https://www.tce.se.gov.br/SitePages/cartilhas.aspx) e gera um plano do que corrigir.
+
+```bash
+uv run radar-transparencia petp https://orgao.se.gov.br --nome "Órgão" --saida resultados/orgao
+```
+
+O robô do TCE-SE (Serigy) avalia o portal pelas marcações `serigySchema` e `serigyItem` publicadas no HTML de cada seção. O Radar visita as mesmas seções e aponta, para cada um dos 66 critérios:
+
+- seção que não abre no caminho esperado (ex.: `/transparencia/Diarias/Relacao`);
+- marcações que faltam, com exemplo de código para corrigir;
+- data de atualização acima do prazo da cartilha, série histórica sem os 3 exercícios anteriores e exportação só em PDF;
+- se o HASH do Invoker está publicado.
+
+Os apontamentos vêm em ordem de prioridade (essenciais primeiro: um essencial não atendido tira o selo), com a base legal e a página da cartilha. A matriz padrão é a 2; use `--matriz 1` se for o caso da unidade. O plano não calcula o índice oficial: confirme cada correção na homologação do Invoker.
+
+## Painel
+
+O painel mostra uma matriz de órgãos por item, uma página por órgão (com checklist para imprimir e planilha CSV) e a explicação do método. É HTML estático, sem fontes ou arquivos de terceiros.
+
+Para publicar no GitHub Pages:
+
+1. Em **Settings > Pages**, escolha **GitHub Actions** como fonte.
+2. Liste os órgãos em [`alvos/painel.yaml`](alvos/painel.yaml), que começa vazio.
+3. O workflow **Painel** roda toda segunda-feira e também pode ser disparado à mão na aba Actions.
+
+Alguns portais podem recusar acessos vindos de servidores na nuvem. Confira a primeira execução.
 
 ## Critérios
 
@@ -80,7 +114,9 @@ Os pesos são indicativos e **não** reproduzem a pontuação oficial de nenhum 
 
 - Portais que carregam tabelas por JavaScript podem gerar falsos negativos (planejado: suporte a Playwright).
 - A verificação é por presença de termos: não confere se os dados estão atualizados, completos ou com série histórica.
-- Ainda não respeita automaticamente o `robots.txt` (planejado).
+- A taxa de acerto ainda não foi medida. Já foram vistos falsos positivos de termo parecido (ex.: uma comissão de obras contando como "Obras públicas").
+- Alguns portais recusam acessos automáticos e aparecem como sem acesso.
+- O painel não guarda histórico entre execuções (planejado).
 
 Veja o [roadmap](docs/ROADMAP.md).
 
