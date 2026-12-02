@@ -182,7 +182,10 @@ def criar_app(config: Config | None = None, resolver=_resolver_dns) -> FastAPI:
     app.state.fabrica = criar_fabrica(engine)
     app.state.templates = _criar_templates(config)
     app.state.resolver = resolver
-    app.state.limite_login = LimiteDeTentativas()
+    # por e-mail e IP: 5 erros em 15 min. Só por IP, bem mais folgado: um escritório inteiro
+    # (ou todos os usuários atrás do mesmo proxy) pode sair pelo mesmo IP.
+    app.state.limite_login = LimiteDeTentativas(maximo=5)
+    app.state.limite_ip = LimiteDeTentativas(maximo=50)
 
     @app.middleware("http")
     async def cabecalhos_de_seguranca(request: Request, chamar_proximo):

@@ -26,7 +26,9 @@ docker compose run --rm web radar-transparencia criar-admin \
   --orgao "Controladoria-Geral do Estado" --nome "Seu nome" --email voce@orgao.se.gov.br
 ```
 
-Abra `http://IP-DO-SERVIDOR:8000` e entre com o e-mail criado. Os outros usuários são adicionados pela tela **Equipe**.
+Configure o proxy com HTTPS (abaixo), abra `https://radar.seu-orgao.gov.br` e entre com o e-mail criado. Os outros usuários são adicionados pela tela **Equipe**.
+
+Com `AMBIENTE=producao`, o login só funciona por HTTPS: o navegador recusa o cookie de sessão em HTTP e o formulário responde "O formulário expirou". Para um teste rápido em `http://localhost:8000`, use `AMBIENTE=desenvolvimento` no `.env`. Por padrão a porta 8000 só aceita conexões da própria máquina (`PORTA=127.0.0.1:8000`).
 
 ### HTTPS
 
@@ -60,6 +62,7 @@ Crie dois serviços a partir deste repositório, os dois com o `Dockerfile`, e u
 - **web**: comando padrão da imagem. Comando de release ou pré-deploy: `radar-transparencia migrar`.
 - **worker**: comando `radar-transparencia worker`, sem porta pública e sem healthcheck HTTP.
 - Variáveis nos dois: as do `.env.example`, com `DATABASE_URL` apontando para o PostgreSQL (o formato `postgres://...` é aceito).
+- No web, `FORWARDED_ALLOW_IPS=*`: essas plataformas já entregam o HTTPS por um proxy próprio, e é ele que informa o IP real de quem acessa.
 
 A Vercel não serve para o worker: a verificação passa do tempo máximo de uma função.
 

@@ -77,10 +77,10 @@ def entrar(
     senha: Campo,
     proximo: Annotated[str, Form()] = "/",
 ):
-    limite = request.app.state.limite_login
+    limite, limite_ip = request.app.state.limite_login, request.app.state.limite_ip
     ip = request.client.host if request.client else "?"
     chave = f"{ip}|{servicos.normalizar_email(email)}"
-    if limite.bloqueado(chave) or limite.bloqueado(ip):
+    if limite.bloqueado(chave) or limite_ip.bloqueado(ip):
         return pagina(
             request, "entrar.html", status_code=429, usuario=None, proximo=proximo,
             erro="Muitas tentativas. Espere alguns minutos e tente de novo.", email=email,
@@ -89,7 +89,7 @@ def entrar(
     valido = verificar_senha(senha, usuario.senha_hash if usuario else HASH_FICTICIO)
     if not (usuario and valido and usuario.ativo):
         limite.registrar_falha(chave)
-        limite.registrar_falha(ip)
+        limite_ip.registrar_falha(ip)
         return pagina(
             request, "entrar.html", status_code=400, usuario=None, proximo=proximo,
             erro="E-mail ou senha incorretos.", email=email,

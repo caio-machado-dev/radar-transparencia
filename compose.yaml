@@ -2,7 +2,8 @@
 #   cp .env.example .env   # e preencha SECRET_KEY e POSTGRES_PASSWORD
 #   docker compose up -d --build
 #   docker compose run --rm web radar-transparencia criar-admin --orgao "..." --nome "..." --email "..."
-# A aplicação fica em http://localhost:8000 (ponha um proxy com HTTPS na frente em produção).
+# A porta 8000 fica só na própria máquina (127.0.0.1): em produção o acesso é pelo proxy com
+# HTTPS (veja docs/DEPLOY.md). Para um teste rápido por HTTP, use AMBIENTE=desenvolvimento.
 
 x-app: &app
   build: .
@@ -40,7 +41,7 @@ services:
   web:
     <<: *app
     ports:
-      - "${PORTA:-8000}:8000"
+      - "${PORTA:-127.0.0.1:8000}:8000"
     depends_on:
       migrar:
         condition: service_completed_successfully

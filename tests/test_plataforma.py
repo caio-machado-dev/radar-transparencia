@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+import os
 import re
 from datetime import timedelta
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import update
+from sqlalchemy import create_engine, text, update
 from test_radar import PAGINAS_PETP, SITE, _matriz_teste, fetch_petp
 
-from radar_transparencia.crawler import FalhaDeAcesso, Resposta
+from radar_transparencia.crawler import FalhaColeta, FalhaDeAcesso, Resposta, criar_fetcher
 from radar_transparencia.plataforma import servicos, worker
 from radar_transparencia.plataforma.app import criar_app
 from radar_transparencia.plataforma.config import (
@@ -37,13 +38,28 @@ def resolver_falso(host: str, porta: int) -> list[str]:
     return [internos.get(host, IP_PUBLICO)]
 
 
+def _banco_limpo(tmp_path) -> str:
+    """SQLite temporário, ou o PostgreSQL de TEST_DATABASE_URL zerado (usado no CI)."""
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        return f"sqlite:///{tmp_path / 'radar.db'}"
+    url = carregar_config({"DATABASE_URL": url}).database_url
+    engine = create_engine(url)
+    with engine.begin() as conexao:
+        conexao.execute(text("DROP SCHEMA public CASCADE"))
+        conexao.execute(text("CREATE SCHEMA public"))
+    engine.dispose()
+    return url
+
+
 @pytest.fixture
 def plataforma(tmp_path):
-    url = f"sqlite:///{tmp_path / 'radar.db'}"
+    url = _banco_limpo(tmp_path)
     migrar(url)  # testa também as migrações num banco vazio
     config = Config(database_url=url, secret_key="x" * 40)
     app = criar_app(config, resolver=resolver_falso)
     fabrica = app.state.fabrica
+    yield_app = app
     with sessao_de(fabrica) as sessao:
         orgao_a, admin_a = servicos.criar_orgao_com_admin(
             sessao, "Órgão A", "Ana", "ana@a.gov.br", SENHA
@@ -51,7 +67,8 @@ def plataforma(tmp_path):
         orgao_b, admin_b = servicos.criar_orgao_com_admin(
             sessao, "Órgão B", "Bia", "bia@b.gov.br", SENHA
         )
-    return app, fabrica, config
+    yield yield_app, fabrica, config
+    app.state.engine.dispose()
 
 
 def _csrf(cliente: TestClient, caminho: str = "/entrar") -> str:
@@ -106,6 +123,18 @@ def test_login_com_senha_errada_e_limite_de_tentativas(plataforma):
     token = _csrf(cliente)
     r = cliente.post("/entrar", data={"email": "ana@a.gov.br", "senha": SENHA, "csrf": token})
     assert r.status_code == 429  # bloqueado mesmo com a senha certa
+
+
+def test_erros_de_um_usuario_nao_bloqueiam_outro_no_mesmo_ip(plataforma):
+    """Escritório atrás de um NAT (ou todos atrás do proxy) sai pelo mesmo IP."""
+    app, _, _ = plataforma
+    cliente = TestClient(app, follow_redirects=False)
+    for _ in range(6):
+        token = _csrf(cliente)
+        cliente.post("/entrar", data={"email": "ana@a.gov.br", "senha": "x", "csrf": token})
+    token = _csrf(cliente)
+    r = cliente.post("/entrar", data={"email": "bia@b.gov.br", "senha": SENHA, "csrf": token})
+    assert r.status_code == 303
 
 
 def test_formulario_sem_csrf_e_recusado(plataforma):
@@ -168,6 +197,22 @@ def test_validar_url_e_transporte_seguro():
     transporte = TransporteSeguro(resolver=resolver_falso)
     with pytest.raises(httpx.ConnectError, match="endereço não permitido"):
         transporte.handle_request(httpx.Request("GET", "https://metadados.se.gov.br/latest"))
+
+
+def test_redirecionamento_para_rede_interna_e_barrado_na_coleta():
+    pedidos = []
+
+    def portal(request: httpx.Request) -> httpx.Response:
+        pedidos.append(str(request.url))
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(302, headers={"location": "https://metadados.se.gov.br/latest"})
+
+    transporte = TransporteSeguro(resolver=resolver_falso, interno=httpx.MockTransport(portal))
+    fetch = criar_fetcher(intervalo=0, transport=transporte, dormir=lambda _: None)
+    with pytest.raises(FalhaColeta, match="endereço não permitido"):
+        fetch("https://orgao.se.gov.br/")
+    assert not any("metadados" in p for p in pedidos)  # nem chegou a conectar
 
 
 # --- verificação, relatório e comparação -------------------------------------------
@@ -250,6 +295,22 @@ def test_falha_no_portal_vira_erro_sem_derrubar_o_worker(plataforma):
     feita = rodar_worker(fabrica, config, fora_do_ar)
     assert feita.status == "erro" and "não abriu" in feita.erro
     assert "Tentar de novo" in cliente.get("/verificacoes/1").text
+
+
+def test_unidade_excluida_durante_a_verificacao_nao_derruba_o_worker(plataforma):
+    app, fabrica, config = plataforma
+    cliente = entrar(app, "ana@a.gov.br")
+    cadastrar(cliente)
+    excluiu = []
+
+    def fetch_que_exclui(url):
+        if not excluiu:
+            excluiu.append(True)
+            post(cliente, "/unidades/1/excluir", origem="/unidades/1/editar")
+        return fetch_petp(url)
+
+    assert rodar_worker(fabrica, config, fetch_que_exclui) is None
+    assert excluiu and cliente.get("/unidades/1").status_code == 404
 
 
 # --- isolamento entre órgãos -------------------------------------------------------

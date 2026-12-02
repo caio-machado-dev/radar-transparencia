@@ -125,9 +125,11 @@ def executar(
     fetch: Fetcher,
     matriz: Matriz,
     config: Config | None = None,
-) -> Verificacao:
+) -> Verificacao | None:
     with sessao_de(fabrica) as sessao:
         verificacao = sessao.get(Verificacao, verificacao_id)
+        if verificacao is None:  # a unidade foi excluída depois da reserva
+            return None
         unidade = verificacao.unidade
         nome, sitio, portal, numero_matriz = (
             unidade.nome, unidade.sitio, unidade.portal, unidade.matriz
@@ -160,6 +162,9 @@ def executar(
 
     with sessao_de(fabrica) as sessao:
         verificacao = sessao.get(Verificacao, verificacao_id)
+        if verificacao is None:  # a unidade foi excluída durante a coleta
+            log.info("Verificação %s descartada: a unidade foi excluída", verificacao_id)
+            return None
         verificacao.status = ERRO if erro else CONCLUIDA
         verificacao.erro = erro or ""
         verificacao.resultado = json.dumps(dados, ensure_ascii=False) if dados else None
@@ -252,12 +257,16 @@ def rodar(
     proximo_agendamento = agora()
     log.info("Worker iniciado")
     while not parar[0]:
-        with sessao_de(fabrica) as sessao:
-            if n := recuperar_travadas(sessao):
-                log.warning("%s verificação(ões) travada(s) voltaram para a fila", n)
-            if agora() >= proximo_agendamento:
-                if n := agendar(sessao, intervalo):
-                    log.info("%s verificação(ões) agendada(s)", n)
-                proximo_agendamento = agora() + agendar_a_cada
-        if processar_uma(fabrica, config, matriz=matriz) is None:
-            time.sleep(espera)
+        try:
+            with sessao_de(fabrica) as sessao:
+                if n := recuperar_travadas(sessao):
+                    log.warning("%s verificação(ões) travada(s) voltaram para a fila", n)
+                if agora() >= proximo_agendamento:
+                    if n := agendar(sessao, intervalo):
+                        log.info("%s verificação(ões) agendada(s)", n)
+                    proximo_agendamento = agora() + agendar_a_cada
+            if processar_uma(fabrica, config, matriz=matriz) is None:
+                time.sleep(espera)
+        except Exception:  # banco fora do ar por instantes etc.: registra e segue
+            log.exception("Erro no laço do worker; nova tentativa em %s s", espera * 6)
+            time.sleep(espera * 6)

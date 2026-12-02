@@ -89,26 +89,30 @@ def validar_url(
     return url
 
 
-class TransporteSeguro(httpx.HTTPTransport):
+class TransporteSeguro(httpx.BaseTransport):
     """Transport do httpx que valida cada requisição antes de abrir a conexão.
 
     Como todo pedido do cliente passa por aqui (página, redirecionamento e robots.txt),
-    um redirecionamento para a rede interna também é barrado.
+    um redirecionamento para a rede interna também é barrado. `interno` é o transporte que
+    de fato conecta (padrão: httpx.HTTPTransport); nos testes, um httpx.MockTransport.
     """
 
     def __init__(
         self,
         dominios: Iterable[str] = DOMINIOS_PADRAO,
         resolver: Resolver = _resolver_dns,
-        **kwargs,
+        interno: httpx.BaseTransport | None = None,
     ) -> None:
-        super().__init__(**kwargs)
         self.dominios = tuple(dominios)
         self.resolver = resolver
+        self.interno = interno or httpx.HTTPTransport()
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         try:
             validar_url(str(request.url), self.dominios, self.resolver)
         except EnderecoNaoPermitido as exc:
             raise httpx.ConnectError(f"endereço não permitido: {exc}", request=request) from exc
-        return super().handle_request(request)
+        return self.interno.handle_request(request)
+
+    def close(self) -> None:
+        self.interno.close()
