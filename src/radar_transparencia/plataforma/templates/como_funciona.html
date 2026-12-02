@@ -11,14 +11,14 @@
 </div>
 <div class="grade grade-2">
 <section class="cartao"><div class="cartao-titulo"><h2>{{ icone("info") }} Situações</h2></div>
-<ul class="prioridades">{% for s, c in situacoes.items() %}<li><div class="linha">{{ tag_situacao(c[0], c[1]) }}<span>{{ c[2] }}</span><span></span></div></li>{% endfor %}</ul>
+<dl class="definicoes">{% for s, c in situacoes.items() %}<div><dt>{{ tag_situacao(c[0], c[1]) }}</dt><dd>{{ c[2] }}</dd></div>{% endfor %}</dl>
 </section>
 <section class="cartao"><div class="cartao-titulo"><h2>{{ icone("escudo") }} Classificação dos critérios</h2></div>
-<ul class="prioridades">
-<li><div class="linha"><span class="tag tag-classe tag-essencial">Essencial</span><span>Se não for atendido, a unidade perde o selo mesmo com índice acima de 75%.</span><span></span></div></li>
-<li><div class="linha"><span class="tag tag-classe">Obrigatória</span><span>Conta no índice. Os apontamentos aparecem depois dos essenciais.</span><span></span></div></li>
-<li><div class="linha"><span class="tag tag-classe">Recomendada</span><span>Boa prática da cartilha, com peso menor.</span><span></span></div></li>
-</ul></section>
+<dl class="definicoes">
+<div><dt><span class="tag tag-classe tag-essencial">Essencial</span></dt><dd>Se não for atendido, a unidade perde o selo mesmo com índice acima de 75%.</dd></div>
+<div><dt><span class="tag tag-classe">Obrigatória</span></dt><dd>Conta no índice. Os apontamentos aparecem depois dos essenciais.</dd></div>
+<div><dt><span class="tag tag-classe">Recomendada</span></dt><dd>Boa prática da cartilha, com peso menor.</dd></div>
+</dl></section>
 </div>
 <section class="cartao"><div class="cartao-titulo"><h2>{{ icone("alerta") }} O que o Radar não confere</h2></div>
 <ul class="lista-extras">

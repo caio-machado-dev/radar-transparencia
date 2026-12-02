@@ -595,6 +595,17 @@ details.extras-detalhe summary { cursor: pointer; font-weight: 600; font-size: 0
 .aguardando .vazio .icone { color: var(--critico); }
 .estreito.aguardando { margin-inline: auto; }
 
+/* lista de definições (página Como funciona) */
+.definicoes { margin: 0; display: grid; }
+.definicoes > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem;
+                    align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--borda); }
+.definicoes > div:last-child { border-bottom: 0; }
+.definicoes dt { margin: 0; }
+.definicoes dd { margin: 0; font-size: 0.92rem; }
+@media (max-width: 36rem) {
+  .definicoes > div { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+}
+
 /* --- comparação --- */
 .mudancas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
 
